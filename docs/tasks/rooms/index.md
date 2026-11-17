@@ -62,29 +62,34 @@ holding the user's claims, signed with the installation's
 
 Every request the provisioner does not take is filed as an issue:
 
+<!-- pyml disable ul-indent -->
+<!-- Python-Markdown (Zensical) nests a list under a numbered item only at 4
+     spaces; pymarkdown's MD007 wants 3 there. Keep 4 so the page renders. -->
+
 1. **The user asks** for a new room or for access to a private one.
 
 2. **The room agent gathers the details** with follow-up questions:
-   - *New room* — proposed name and purpose, the documents or knowledge
-     sources it should draw from, who should have access, and any tools or
-     skills it should provide.
-   - *Access request* — which room, and why access is needed.
+    - *New room* — proposed name and purpose, the documents or knowledge
+      sources it should draw from, who should have access, and any tools or
+      skills it should provide.
+    - *Access request* — which room, and why access is needed.
 
 3. **The room agent files the request** by calling `create_gitea_issue`
    **exactly once**, passing what it gathered as a typed `request`: a
    `NewRoomRequest` or a `RoomAccessRequest`. The target repository is fixed by
    the room's tool configuration, so the agent cannot file against an arbitrary
    repo. The tool:
-   - renders the issue's title and Markdown body from the request, writing
-     `*(not provided)*` for anything missing so the reviewer knows to follow up;
-   - ensures the request-type label (`new-room` / `room-access`) exists,
-     creating it if needed, and tags the issue with it;
-   - **attaches the requesting user's profile** to the issue as a YAML file
-     (`user-profile.yaml` by default), so the requester's identity is recorded
-     without the agent transcribing it — see [Room access](../admin/room_access.md).
-     If Gitea refuses the attachment (e.g. its `[attachment] ALLOWED_TYPES`
-     lacks `.yaml`), the profile goes into a comment on the issue instead;
-   - returns the issue number and URL.
+    - renders the issue's title and Markdown body from the request, writing
+      `*(not provided)*` for anything missing so the reviewer knows to
+      follow up;
+    - ensures the request-type label (`new-room` / `room-access`) exists,
+      creating it if needed, and tags the issue with it;
+    - **attaches the requesting user's profile** to the issue as a YAML file
+      (`user-profile.yaml` by default), so the requester's identity is recorded
+      without the agent transcribing it — see [Room access](../admin/room_access.md).
+      If Gitea refuses the attachment (e.g. its `[attachment] ALLOWED_TYPES`
+      lacks `.yaml`), the profile goes into a comment on the issue instead;
+    - returns the issue number and URL.
 
 4. **The room agent reports** the issue number and link back to the user. When
    filing fails, the tool's failure says whether the issue exists. If it does
@@ -92,6 +97,8 @@ Every request the provisioner does not take is filed as an issue:
    submission. If it does or may, the agent sends the user to an administrator
    and does not file again. The agent never claims to have filed an issue it
    did not create.
+
+<!-- pyml enable ul-indent -->
 
 ## Things to know
 
@@ -104,7 +111,8 @@ Every request the provisioner does not take is filed as an issue:
   issues but silently drops their labels; the tool detects the missing label and
   reports it (`IssueFiledWithoutLabel`), so the agent sends the user to an
   administrator rather than leaving an untagged request to slip past triage
-  (see issue #59). [Setup](setup.md) covers the token requirements.
+  (see [issue #59](https://github.com/soliplex/soliplex-concierge/issues/59)).
+  [Setup](setup.md) covers the token requirements.
 - **The repository is fixed by the room config**, not chosen by the agent — the
   concierge can only file against the tracking repo you configured.
 
