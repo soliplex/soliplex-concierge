@@ -809,8 +809,9 @@ def test_install_room_added(stack):
     inst = _load(stack / "backend" / "environment" / "installation.yaml")
     assert "./rooms/about_concierge-test" in inst["room_paths"]
     tool_names = [tool["tool_name"] for tool in cfg["tools"]]
-    assert tool_names[-3:] == [
+    assert tool_names[-4:] == [
         installer.GITEA_TOOL,
+        "soliplex_concierge.tools.request_form.room_request_form",
         "soliplex_concierge.tools.provisioner.request_room",
         "soliplex_concierge.tools.provisioner.check_room_request",
     ]

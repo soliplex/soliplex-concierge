@@ -12,7 +12,9 @@ from unittest import mock
 
 import httpx2
 import pytest
+import soliplex_a2ui
 import yaml
+from ag_ui import core as agui_core
 from pydantic_ai import messages as ai_messages
 from pydantic_ai.models import function as ai_function
 from soliplex import installation
@@ -475,5 +477,120 @@ async def test_prompt_names_only_the_room_tools(the_installation):
 
     await _run(the_installation, ai_function.FunctionModel(respond))
 
-    assert {"request_room", "create_gitea_issue"} <= named & tools
+    assert {
+        "request_room",
+        "create_gitea_issue",
+        "room_request_form",
+    } <= named & tools
     assert named <= tools | arguments
+
+
+# ---- the request form ----
+
+
+def _submitted(form_return, typed):
+    """The action message a client sends when the user submits the form.
+
+    'typed' maps field names to what the user typed over the pre-filled data.
+    """
+    [event] = form_return.metadata
+    operations = event.content[soliplex_a2ui.OPERATIONS_KEY]
+    surface_id = operations[0]["createSurface"]["surfaceId"]
+    data = {**operations[2]["updateDataModel"]["value"], **typed}
+    [button] = [
+        c
+        for c in operations[1]["updateComponents"]["components"]
+        if c["component"] == "Button"
+    ]
+    event_ = button["action"]["event"]
+    context = {
+        key: data[value["@path"].lstrip("/")]
+        if isinstance(value, dict)
+        else value
+        for key, value in event_["context"].items()
+    }
+    run_input = agui_core.RunAgentInput(
+        thread_id="thread",
+        run_id="run-2",
+        state={},
+        messages=[],
+        tools=[],
+        context=[],
+        forwarded_props={
+            "a2uiAction": {
+                "userAction": {
+                    "name": event_["name"],
+                    "surfaceId": surface_id,
+                    "sourceComponentId": button["id"],
+                    "timestamp": "2026-12-02T09:00:00Z",
+                    "context": context,
+                }
+            }
+        },
+    )
+    [message] = soliplex_a2ui.apply_user_action(run_input).messages
+    return message.content
+
+
+def _filing_the_action(messages, _info):
+    """Call 'create_gitea_issue' with the submitted action's context."""
+    last = messages[-1].parts[-1]
+    if isinstance(last, ai_messages.ToolReturnPart):
+        return ai_messages.ModelResponse(parts=[ai_messages.TextPart("done")])
+    action = json.loads(
+        last.content.removeprefix(soliplex_a2ui.USER_ACTION_PREFIX)
+    )
+    return ai_messages.ModelResponse(
+        parts=[
+            ai_messages.ToolCallPart(
+                "create_gitea_issue", {"request": action["context"]}
+            )
+        ]
+    )
+
+
+@pytest.mark.anyio
+async def test_request_form_files_the_submitted_request(the_installation):
+    sent = []
+    routes = {
+        LABELS: httpx2.Response(200, json=[{"name": "room-access", "id": 5}]),
+        ISSUES: _filed(labels=("room-access",)),
+        ("POST", f"{REPO_PATH}/issues/7/assets"): httpx2.Response(201),
+    }
+    shown = _scripted(
+        (
+            "room_request_form",
+            {"kind": "room-access", "values": {"room": "finance"}},
+        )
+    )
+
+    with _services(routes, sent):
+        first = await _run(the_installation, shown)
+        form = _tool_returns(first)["room_request_form"]
+        action = _submitted(
+            form,
+            {
+                "justification": "I review the budget",
+                "notes": "Read access is enough",
+            },
+        )
+        agent = await the_installation.get_agent_for_room(
+            room_id=ROOM_ID, user=USER.model_dump()
+        )
+        deps = await the_installation.get_agent_deps_for_room(
+            room_id=ROOM_ID, user=USER
+        )
+        with agent.override(
+            model=ai_function.FunctionModel(_filing_the_action)
+        ):
+            second = await agent.run(
+                action, deps=deps, message_history=first.all_messages()
+            )
+
+    assert _tool_returns(second)["create_gitea_issue"].outcome == "success"
+    issue_post = next(r for r in sent if r.url.path == ISSUES[1])
+    assert json.loads(issue_post.content) == {
+        "title": ACCESS_TITLE,
+        "body": ACCESS_BODY,
+        "labels": [5],
+    }

@@ -18,6 +18,7 @@ chat the user sees:
 | Actor | What it is | Role |
 | --- | --- | --- |
 | **Room agent** | the about-room's chat agent | talks to the user, gathers details, files the issue |
+| **`room_request_form` tool** | a Python tool bound to the room | shows the user an [A2UI](https://a2ui.org/) form for the request |
 | **`create_gitea_issue` tool** | a Python tool bound to the room | renders the request as an issue and files it on the fixed tracking repository |
 | **`request_room` / `check_room_request` tools** | Python tools bound to the room | ask the stack's room provisioner to create a room, and check on it |
 
@@ -62,14 +63,22 @@ Every request the provisioner does not take is filed as an issue:
 
 1. **The user asks** for a new room or for access to a private one.
 
-2. **The room agent gathers the details** with follow-up questions:
-    - *New room* — proposed name and purpose, the documents or knowledge
-      sources it should draw from, who should have access, and any tools or
-      skills it should provide.
-    - *Access request* — which room, and why access is needed.
+2. **The room agent shows a request form** by calling `room_request_form`,
+   pre-filled with what the user has already said. The form has one field per
+   field of the request, and its Submit button stays disabled until the
+   required fields are filled:
+   - *New room* — name and purpose (required), the documents or knowledge
+     sources it should draw from, who should have access, any tools or skills
+     it should provide, and notes.
+   - *Access request* — which room and why access is needed (required), and
+     notes.
+
+   Submitting the form starts the agent's next turn with the request in the
+   action's `context`. A user who answers in text instead is asked the same
+   questions in conversation.
 
 3. **The room agent files the request** by calling `create_gitea_issue`
-   **exactly once**, passing what it gathered as a typed `request`: a
+   **exactly once**, passing the submitted or gathered request: a
    `NewRoomRequest` or a `RoomAccessRequest`. The target repository is fixed by
    the room's tool configuration, so the agent cannot file against an arbitrary
    repo. The tool:
@@ -103,7 +112,13 @@ Every request the provisioner does not take is filed as an issue:
   issues but silently drops their labels; the tool detects the missing label and
   reports it (`IssueFiledWithoutLabel`), so the agent sends the user to an
   administrator rather than leaving an untagged request to slip past triage
-  (see [issue #59]).  [Setup](setup.md) covers the token requirements.
+  (see [issue #59]). [Setup](setup.md) covers the token requirements.
+- **The client must render A2UI.** The form reaches the user as an A2UI
+  surface ([Soliplex A2UI](https://soliplex.github.io/soliplex/config/a2ui/)).
+  A frontend without A2UI shows nothing where the form should be. A form
+  stays on screen after it is submitted, and nothing stops a second submit.
+  The room's prompt tells the agent to answer a second submit of a filed
+  form with the earlier issue's link, not to file it again.
 - **The repository is fixed by the room config**, not chosen by the agent — the
   concierge can only file against the tracking repo you configured.
 
