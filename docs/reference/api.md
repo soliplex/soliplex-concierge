@@ -99,11 +99,14 @@ user's profile was recorded on it:
 
 The two kinds of request the about-room files, discriminated on `kind`
 (`"new-room"` or `"room-access"`, which is also the issue's type label).
-`NewRoomRequest` requires `name` and `purpose`, and takes `knowledge_sources`,
-`access`, `tools_and_skills` and `notes`. `RoomAccessRequest` requires `room`
-and `justification`, and takes `notes`. Required fields must not be empty.
-Each renders its issue `title` and Markdown `body`, with `*(not provided)*`
-for a field left out.
+
+- `NewRoomRequest` requires `kind`, `name` and `purpose`, and takes
+  `knowledge_sources`, `access`, `tools_and_skills` and `notes`.
+- `RoomAccessRequest` requires `kind`, `room` and `justification`, and takes
+  `notes`.
+- Required fields must not be empty.
+- Each renders its issue `title` and Markdown `body`, with `*(not provided)*`
+  for a field left out.
 
 **`async create_gitea_issue(ctx, request) -> CreatedGiteaIssue`**
 

@@ -118,7 +118,7 @@ def _section(heading: str, text: str | None) -> str:
 class NewRoomRequest(pydantic.BaseModel):
     """A request for a room that does not exist yet."""
 
-    kind: typing.Literal["new-room"] = "new-room"
+    kind: typing.Literal["new-room"]  # no default: LLM must send it
     name: str = pydantic.Field(min_length=1, description="The room's name.")
     purpose: str = pydantic.Field(
         min_length=1, description="What the room is for, in a sentence or two."
@@ -160,7 +160,7 @@ class NewRoomRequest(pydantic.BaseModel):
 class RoomAccessRequest(pydantic.BaseModel):
     """A request for access to an existing private room."""
 
-    kind: typing.Literal["room-access"] = "room-access"
+    kind: typing.Literal["room-access"]  # no default: LLM must send it
     room: str = pydantic.Field(
         min_length=1, description="The existing private room."
     )

@@ -26,10 +26,18 @@ USER = models.UserProfile(
 REPO = "https://gitea.example.com/api/v1/repos/acme/widgets"
 HEADERS = {"Authorization": "token tok-abc123"}
 
-# YAML the user profile serializes to, in field-declaration order.
-NEW_ROOM = gitea.NewRoomRequest(name="marketing", purpose="Campaign planning")
-ACCESS = gitea.RoomAccessRequest(room="chat", justification="I join the team")
+NEW_ROOM = gitea.NewRoomRequest(
+    kind="new-room",
+    name="marketing",
+    purpose="Campaign planning",
+)
+ACCESS = gitea.RoomAccessRequest(
+    kind="room-access",
+    room="chat",
+    justification="I join the team",
+)
 
+# YAML the user profile serializes to, in field-declaration order.
 PROFILE_YAML = (
     "given_name: Phreddy\n"
     "family_name: Phlyntstone\n"
