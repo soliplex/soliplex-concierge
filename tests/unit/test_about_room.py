@@ -118,7 +118,8 @@ def _services(routes, sent=None):
     # The model's OpenAI client checks 'isinstance(.., httpx2.AsyncClient)'.
     class Client(httpx2.AsyncClient):
         def __init__(self, **kwargs):
-            super().__init__(transport=httpx2.MockTransport(answer), **kwargs)
+            kwargs["transport"] = httpx2.MockTransport(answer)
+            super().__init__(**kwargs)
 
     return mock.patch.object(httpx2, "AsyncClient", Client)
 
@@ -415,7 +416,8 @@ async def test_file_issue_rejects_an_invalid_request(
         part
         for message in result.all_messages()
         for part in message.parts
-        if isinstance(part, ai_messages.RetryPromptPart)
+        if isinstance(part, ai_messages.ToolReturnPart)
+        and part.outcome == "retried"
     ]
     assert [part.tool_name for part in retries] == ["create_gitea_issue"]
     assert sent == []
