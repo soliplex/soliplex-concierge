@@ -592,7 +592,7 @@ async def test_create_gitea_issue_raises_when_label_dropped(ctx):
     assert exc.value.error.number == 12
     assert f"{REPO}/issues/12" in exc.value.message
     assert "do not file the request again" in exc.value.message
-    assert NEW_ROOM.body not in exc.value.message
+    assert ACCESS.body not in exc.value.message
     (issue_call,) = client.post.await_args_list
     assert issue_call.args[0] == f"{REPO}/issues"
 
