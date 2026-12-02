@@ -49,7 +49,9 @@ def _repo_api(gitea_server):
 @pytest.mark.anyio
 async def test_create_gitea_issue_against_live_gitea(gitea_server, ctx):
     request = gitea.RoomAccessRequest(
-        room="marketing", justification="I plan the campaigns"
+        kind="room-access",
+        room="marketing",
+        justification="I plan the campaigns",
     )
     issue = await gitea.create_gitea_issue(ctx=ctx, request=request)
 
@@ -120,7 +122,9 @@ async def test_create_gitea_issue_reuses_a_label_past_the_first_page(
     issue = await gitea.create_gitea_issue(
         ctx=ctx,
         request=gitea.NewRoomRequest(
-            name="marketing", purpose="Campaign planning"
+            kind="new-room",
+            name="marketing",
+            purpose="Campaign planning",
         ),
     )
 
