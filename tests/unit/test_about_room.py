@@ -318,11 +318,22 @@ async def test_file_issue_with_a_missing_profile(the_installation):
 @pytest.mark.parametrize(
     "routes, user",
     [
-        ({LABELS: LABEL_LISTING, ISSUES: httpx2.Response(500)}, USER),
-        ({LABELS: httpx2.Response(401)}, USER),
-        ({}, None),
+        pytest.param(
+            {LABELS: LABEL_LISTING, ISSUES: httpx2.Response(400)},
+            USER,
+            id="issue-refused",
+        ),
+        pytest.param(
+            {LABELS: httpx2.Response(401)},
+            USER,
+            id="labels-refused",
+        ),
+        pytest.param(
+            {},
+            None,
+            id="anonymous",
+        ),
     ],
-    ids=["issue-refused", "labels-refused", "anonymous"],
 )
 async def test_file_issue_not_filed(the_installation, routes, user):
     returned = await _file(the_installation, routes, user)

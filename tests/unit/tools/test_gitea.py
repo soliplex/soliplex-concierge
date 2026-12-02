@@ -385,14 +385,27 @@ async def test_create_gitea_issue_rejects_anonymous_user(ctx):
 @pytest.mark.parametrize(
     "get_responses, post_responses",
     [
-        (
+        pytest.param(
+            [httpx2.ConnectError("refused")],
+            [],
+            id="labels-unreachable",
+        ),
+        pytest.param(
             [_resp([{"name": "new-room", "id": 5}])],
             [_resp(error=_status_error(401))],
+            id="issue-refused",
         ),
-        ([_resp(error=_status_error(401))], []),
-        ([httpx2.ConnectError("refused")], []),
+        pytest.param(
+            [_resp(error=_status_error(401))],
+            [],
+            id="labels-refused",
+        ),
+        pytest.param(
+            [_resp([{"name": "new-room", "id": 5}])],
+            [_resp(error=_status_error(402))],
+            id="labels-invalid",
+        ),
     ],
-    ids=["issue-refused", "labels-refused", "labels-unreachable"],
 )
 async def test_create_gitea_issue_not_filed(
     ctx, get_responses, post_responses
@@ -414,11 +427,34 @@ async def test_create_gitea_issue_not_filed(
 
 
 @pytest.mark.anyio
-async def test_create_gitea_issue_maybe_filed(ctx):
+@pytest.mark.parametrize(
+    "post_responses, error_type",
+    [
+        pytest.param(
+            [httpx2.ReadTimeout("no answer")],
+            httpx2.ReadTimeout,
+            id="issue-timed-out",
+        ),
+        pytest.param(
+            [_resp(error=_status_error(502))],
+            httpx2.HTTPStatusError,
+            id="issue-bad-gateway",
+        ),
+        pytest.param(
+            [_resp(error=_status_error(504))],
+            httpx2.HTTPStatusError,
+            id="issue-gateway-timed-out",
+        ),
+        pytest.param(
+            [_resp({"labels": [{"name": "new-room"}]})],
+            KeyError,
+            id="issue-gateway-timed-out",
+        ),
+    ],
+)
+async def test_create_gitea_issue_maybe_filed(ctx, post_responses, error_type):
     labels = _resp([{"name": "new-room", "id": 5}])
-    patched_client, _client = _patch_async_client(
-        [labels], [httpx2.ReadTimeout("no answer")]
-    )
+    patched_client, _client = _patch_async_client([labels], post_responses)
 
     with patched_client, pytest.raises(gitea.IssueMaybeFiled) as exc:
         await gitea.create_gitea_issue(
@@ -426,26 +462,11 @@ async def test_create_gitea_issue_maybe_filed(ctx):
             request=NEW_ROOM,
         )
 
-    assert isinstance(exc.value.error, httpx2.ReadTimeout)
+    assert isinstance(exc.value.error, error_type)
+    assert exc.value.__cause__ is exc.value.error
     assert "may exist" in exc.value.message
     assert "do not file the request again" in exc.value.message
     assert NEW_ROOM.body not in exc.value.message
-
-
-@pytest.mark.anyio
-async def test_create_gitea_issue_maybe_filed_after_a_malformed_answer(ctx):
-    labels = _resp([{"name": "new-room", "id": 5}])
-    patched_client, _client = _patch_async_client(
-        [labels], [_resp({"labels": [{"name": "new-room"}]})]
-    )
-
-    with patched_client, pytest.raises(gitea.IssueMaybeFiled) as exc:
-        await gitea.create_gitea_issue(
-            ctx=ctx,
-            request=NEW_ROOM,
-        )
-
-    assert isinstance(exc.value.error, KeyError)
 
 
 @pytest.mark.anyio
@@ -928,7 +949,7 @@ async def test_create_gitea_issue_audits_a_failed_filing(ctx, audited):
         [labels], [_resp(error=_status_error(502))]
     )
 
-    with patched_client, pytest.raises(gitea.IssueNotFiled):
+    with patched_client, pytest.raises(gitea.IssueMaybeFiled):
         await gitea.create_gitea_issue(ctx=ctx, request=NEW_ROOM)
 
     [record] = audited()

@@ -646,12 +646,15 @@ async def create_gitea_issue(
         )
         if isinstance(error, LabelNotApplied):
             raise IssueFiledWithoutLabel(error) from error
-        if isinstance(error, httpx2.HTTPStatusError) or (
-            isinstance(error, _UPSTREAM_ERRORS) and not posting
-        ):
-            raise IssueNotFiled(error, title, body) from error
         if isinstance(error, _UPSTREAM_ERRORS):
-            raise IssueMaybeFiled(error) from error
+            refused = (
+                isinstance(error, httpx2.HTTPStatusError)
+                and error.response.status_code < 500
+            )
+            if refused or not posting:
+                raise IssueNotFiled(error, title, body) from error
+            else:  # 50x => maybe
+                raise IssueMaybeFiled(error) from error
         raise
     _record_filed(log, created, request_type, tool_config.exclude_claims)
     return created
