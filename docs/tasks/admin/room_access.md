@@ -18,8 +18,9 @@ uv run scripts/gitea_issues.py show <number> --owner <owner> --repo <repo>
 ```
 
 The body (rendered by `create_gitea_issue` from a `RoomAccessRequest`) gives
-the **room** and the **justification**. The requester's identity, though, comes from the **attached
-user profile**, not the body: when the concierge filed the issue,
+the **room** and the **justification**.
+The requester's identity, though, comes from the **attached user profile**,
+not the body: when the concierge filed the issue,
 `create_gitea_issue` attached the signed-in user's profile as a YAML file
 (`user-profile.yaml` by default). It holds the OIDC claims Soliplex knows about
 the user — typically their `email` and `preferred_username` — which are exactly
@@ -29,17 +30,17 @@ the discriminators you grant against below.
 attachment, they come from the comment the filing account posted instead, as
 a YAML block; a look-alike block in the body, or in another account's comment,
 is ignored. If the installation names the attachment differently, pass
-`--profile-name <name>` to `show`. If the issue carries no profile, the
-request cannot be attributed: don't take an identity from the body. (An installation may set
-`exclude_claims` on the tool to keep selected fields — e.g. `email` — out of the
-tracking repo; if the discriminator you need was excluded, fall back to the
-other, or ask the requester.)
+`--profile-name <name>` to `show`. If the issue carries no profile,
+the request cannot be attributed: don't take an identity from the body.
+(An installation may set `exclude_claims` on the tool to keep selected
+fields — e.g. `email` — out of the tracking repo; if the discriminator you
+need was excluded, fall back to the other, or ask the requester.)
 
 ## 2. Grant access
 
 Granting access mutates the running stack's authorization database, so run the
-`soliplex-cli room-authz` commands against the stack through a one-off `backend`
-container, from the stack directory:
+`soliplex-cli room-authz` commands against the stack through a one-off
+`backend` container, from the stack directory:
 
 ```sh
 # Make the room private if it isn't already — add-acl-entry needs a RoomPolicy.
@@ -66,7 +67,7 @@ Notes:
 
 These access mechanics are documented in `soliplex-docs`; see the
 [room configuration](https://soliplex.github.io/soliplex/config/rooms/) and
-[OIDC authentication](https://soliplex.github.io/soliplex/config/oidc_providers/)
+[OIDC provider](https://soliplex.github.io/soliplex/config/oidc_providers/)
 docs.
 
 ## 3. Record the decision
