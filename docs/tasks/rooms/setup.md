@@ -152,6 +152,10 @@ For a non-generated installation, do the same steps by hand.
 
 ## Configuring the about-room
 
+The about-room asks for request details with an A2UI form
+(`room_request_form`), so its users need a frontend that renders A2UI
+surfaces.
+
 The `request_room` and `check_room_request` tools (see
 [New rooms on request](index.md#new-rooms-on-request)) need:
 
