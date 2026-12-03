@@ -37,6 +37,10 @@ tools:
     # exclude_claims:
     #   - "email"
 
+  # Shows the user an A2UI form for a room request; the submitted form
+  # carries the request for 'create_gitea_issue'. The client must render A2UI.
+  - tool_name: "soliplex_concierge.tools.request_form.room_request_form"
+
   # Ask the stack's room provisioner service to create a private room for
   # the requesting user, and check on that request. Both mint a short-lived
   # service token from the user's claims, signed with the installation's
@@ -51,14 +55,11 @@ tools:
     # service_url: "http://soliplex-provisioner:8090"
 
 skills:
-  # The detailed concierge behavior lives in the 'soliplex-concierge-room'
-  # filesystem skill shipped by this package; the 'soliplex-docs' skill (the
-  # full Soliplex documentation) lets the room answer "how do I ..." questions
-  # about Soliplex. Both are wired into the installation's
-  # 'filesystem_skills_paths' (see installation-snippet.yaml); the installer
-  # downloads them from their published GitHub releases.
+  # The 'soliplex-docs' skill (the full Soliplex documentation) lets the room
+  # answer "how do I ..." questions about Soliplex. It is wired into the
+  # installation's 'filesystem_skills_paths' (see installation-snippet.yaml).
+  # The installer downloads it from its published GitHub releases.
   installation_skill_names:
-    - "soliplex-concierge-room"
     - "soliplex-docs"
 
   # By default the room answers from 'soliplex-docs' above, so no RAG database

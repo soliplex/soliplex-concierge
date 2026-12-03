@@ -18,6 +18,7 @@ dependencies = [
     "pyyaml",
     "ruamel.yaml",                  # `soliplex_concierge.installer`
     "soliplex >= 0.89",
+    "soliplex-a2ui >= 0.1.0",
     "soliplex-plumber >= 0.6",      # installer: rooms + installation editors
     "soliplex-skills >= 0.5",       # `soliplex_concierge.installer`
 ]
@@ -155,3 +156,7 @@ repo = "soliplex-concierge"
 asset_tarball = "soliplex-concierge-admin-skill.tar.gz"
 pointer_tag = "admin-skill-latest"
 rolling_prefix = "admin-skill"
+
+# Until soliplex ships A2UI (soliplex#1564).
+[tool.uv.sources]
+soliplex = { git = "https://github.com/soliplex/soliplex", branch = "feat/a2ui" }
