@@ -18,7 +18,7 @@ dependencies = [
     "pyyaml",
     "ruamel.yaml",                  # `soliplex_concierge.installer`
     "soliplex >= 0.89",
-    "soliplex-a2ui",
+    "soliplex-a2ui >= 0.2.0",
     "soliplex-plumber >= 0.6",      # installer: rooms + installation editors
     "soliplex-skills >= 0.5",       # `soliplex_concierge.installer`
 ]
@@ -147,7 +147,8 @@ asset_tarball = "soliplex-concierge-admin-skill.tar.gz"
 pointer_tag = "admin-skill-latest"
 rolling_prefix = "admin-skill"
 
-# Until soliplex ships A2UI (soliplex#1564) and 'soliplex-a2ui' is on PyPI.
+# Until soliplex ships 'run_input_fixups' (soliplex#1603) and soliplex-a2ui
+# 0.2.0 is released (soliplex-a2ui#10).
 [tool.uv.sources]
-soliplex = { git = "https://github.com/soliplex/soliplex", branch = "feat/a2ui" }
-soliplex-a2ui = { git = "https://github.com/soliplex/soliplex-a2ui", branch = "main" }
+soliplex = { git = "https://github.com/soliplex/soliplex", branch = "feat-1602-metaconfig-run_input_fixups" }
+soliplex-a2ui = { git = "https://github.com/soliplex/soliplex-a2ui", branch = "refactor-8-conform-apply_user_actions-to-protocol" }

@@ -9,7 +9,6 @@ import typing
 import pydantic
 import pydantic_ai
 import soliplex_a2ui
-from soliplex_a2ui import capability as a2ui_capability
 
 from soliplex_concierge.tools import gitea
 
@@ -121,7 +120,7 @@ def form_operations(
         {"id": "submit_label", "component": "Text", "text": "Submit"},
     ]
     data = {name: values.get(name, "") for name in fields}
-    return a2ui_capability.surface_operations(surface_id, components, data)
+    return soliplex_a2ui.surface_operations(surface_id, components, data)
 
 
 async def room_request_form(

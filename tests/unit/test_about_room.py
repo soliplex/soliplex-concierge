@@ -528,7 +528,9 @@ def _submitted(form_return, typed):
             }
         },
     )
-    [message] = soliplex_a2ui.apply_user_action(run_input).messages
+    [message] = soliplex_a2ui.apply_user_action(
+        run_input=run_input, request=None, agent_deps=None
+    ).messages
     return message.content
 
 
