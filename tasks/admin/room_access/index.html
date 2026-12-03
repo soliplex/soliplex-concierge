@@ -1206,9 +1206,10 @@ helps you read the request and records the decision with the <code>approved</cod
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--owner<span class="w"> </span>&lt;owner&gt;<span class="w"> </span>--repo<span class="w"> </span>&lt;repo&gt;
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>run<span class="w"> </span>scripts/gitea_issues.py<span class="w"> </span>show<span class="w"> </span>&lt;number&gt;<span class="w"> </span>--owner<span class="w"> </span>&lt;owner&gt;<span class="w"> </span>--repo<span class="w"> </span>&lt;repo&gt;
 </span></code></pre></div>
-<p>The body (the room-skill's room-access template) gives the <strong>room</strong> and the
-<strong>justification</strong>. The requester's identity, though, comes from the <strong>attached
-user profile</strong>, not the body: when the concierge filed the issue,
+<p>The body (rendered by <code>create_gitea_issue</code> from a <code>RoomAccessRequest</code>) gives
+the <strong>room</strong> and the <strong>justification</strong>.
+The requester's identity, though, comes from the <strong>attached user profile</strong>,
+not the body: when the concierge filed the issue,
 <code>create_gitea_issue</code> attached the signed-in user's profile as a YAML file
 (<code>user-profile.yaml</code> by default). It holds the OIDC claims Soliplex knows about
 the user — typically their <code>email</code> and <code>preferred_username</code> — which are exactly
@@ -1217,15 +1218,15 @@ the discriminators you grant against below.</p>
 attachment, they come from the comment the filing account posted instead, as
 a YAML block; a look-alike block in the body, or in another account's comment,
 is ignored. If the installation names the attachment differently, pass
-<code>--profile-name &lt;name&gt;</code> to <code>show</code>. If the issue carries no profile, the
-request cannot be attributed: don't take an identity from the body. (An installation may set
-<code>exclude_claims</code> on the tool to keep selected fields — e.g. <code>email</code> — out of the
-tracking repo; if the discriminator you need was excluded, fall back to the
-other, or ask the requester.)</p>
+<code>--profile-name &lt;name&gt;</code> to <code>show</code>. If the issue carries no profile,
+the request cannot be attributed: don't take an identity from the body.
+(An installation may set <code>exclude_claims</code> on the tool to keep selected
+fields — e.g. <code>email</code> — out of the tracking repo; if the discriminator you
+need was excluded, fall back to the other, or ask the requester.)</p>
 <h2 id="2-grant-access">2. Grant access</h2>
 <p>Granting access mutates the running stack's authorization database, so run the
-<code>soliplex-cli room-authz</code> commands against the stack through a one-off <code>backend</code>
-container, from the stack directory:</p>
+<code>soliplex-cli room-authz</code> commands against the stack through a one-off
+<code>backend</code> container, from the stack directory:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Make the room private if it isn&#39;t already — add-acl-entry needs a RoomPolicy.</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>backend<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>/app/.venv/bin/soliplex-cli<span class="w"> </span>room-authz<span class="w"> </span>make-private<span class="w"> </span>/environment<span class="w"> </span>&lt;room_id&gt;
@@ -1249,7 +1250,7 @@ container, from the stack directory:</p>
 </ul>
 <p>These access mechanics are documented in <code>soliplex-docs</code>; see the
 <a href="https://soliplex.github.io/soliplex/config/rooms/">room configuration</a> and
-<a href="https://soliplex.github.io/soliplex/config/oidc_providers/">OIDC authentication</a>
+<a href="https://soliplex.github.io/soliplex/config/oidc_providers/">OIDC provider</a>
 docs.</p>
 <h2 id="3-record-the-decision">3. Record the decision</h2>
 <p>The <code>approve</code> / <code>deny</code> subcommands close the issue and apply the matching

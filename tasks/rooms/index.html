@@ -1124,7 +1124,7 @@ installation. It answers two kinds of need:</p>
   every other request is filed as a tracking issue for an administrator to
   resolve.</li>
 </ul>
-<p>Filing a request is a collaboration between three actors, all behind the single
+<p>Filing a request is a collaboration between these actors, all behind the single
 chat the user sees:</p>
 <table>
 <thead>
@@ -1141,14 +1141,9 @@ chat the user sees:</p>
 <td>talks to the user, gathers details, files the issue</td>
 </tr>
 <tr>
-<td><strong><code>soliplex-concierge-room</code> skill</strong></td>
-<td>a filesystem skill, run as a sub-agent</td>
-<td>formats the gathered details into an issue draft</td>
-</tr>
-<tr>
 <td><strong><code>create_gitea_issue</code> tool</strong></td>
 <td>a Python tool bound to the room</td>
-<td>files the draft on the fixed tracking repository</td>
+<td>renders the request as an issue and files it on the fixed tracking repository</td>
 </tr>
 <tr>
 <td><strong><code>request_room</code> / <code>check_room_request</code> tools</strong></td>
@@ -1208,25 +1203,14 @@ holding the user's claims, signed with the installation's
 <p><em>Access request</em> — which room, and why access is needed.</p>
 </li>
 <li>
-<p><strong>The room agent delegates formatting</strong> to the <code>soliplex-concierge-room</code>
-   skill via the <code>execute_skill</code> tool. The skill runs <strong>in isolation</strong>, so the
-   agent passes it everything it gathered. The skill picks the matching template
-   (new-room or room-access), fills every placeholder — writing <code>*(not provided)*</code>
-   for anything missing so the reviewer knows to follow up — and returns a draft
-   in a fixed shape:</p>
+<p><strong>The room agent files the request</strong> by calling <code>create_gitea_issue</code>
+   <strong>exactly once</strong>, passing what it gathered as a typed <code>request</code>: a
+   <code>NewRoomRequest</code> or a <code>RoomAccessRequest</code>. The target repository is fixed by
+   the room's tool configuration, so the agent cannot file against an arbitrary
+   repo. The tool:</p>
 </li>
-</ol>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>TYPE: &lt;new-room | room-access&gt;
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>TITLE: &lt;one-line title&gt;
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>&lt;issue body, in Markdown&gt;
-</span></code></pre></div>
-<p>The skill only drafts; it does not file anything itself.</p>
-<ol>
-<li><strong>The room agent files the draft</strong> by calling <code>create_gitea_issue</code> <strong>exactly
-   once</strong>, passing the skill's <code>TITLE</code> as <code>title</code>, its body as <code>body</code>, and its
-   <code>TYPE</code> as <code>request_type</code>. The target repository is fixed by the room's tool
-   configuration, so the agent cannot file against an arbitrary repo. The tool:</li>
+<li>renders the issue's title and Markdown body from the request, writing
+     <code>*(not provided)*</code> for anything missing so the reviewer knows to follow up;</li>
 <li>ensures the request-type label (<code>new-room</code> / <code>room-access</code>) exists,
      creating it if needed, and tags the issue with it;</li>
 <li><strong>attaches the requesting user's profile</strong> to the issue as a YAML file
@@ -1238,22 +1222,26 @@ holding the user's claims, signed with the installation's
 <p>returns the issue number and URL.</p>
 </li>
 <li>
-<p><strong>The room agent reports</strong> the issue number and link back to the user. If the
-   tool returns an error, the agent tells the user plainly that it could <strong>not</strong>
-   file the request and shows the drafted title and body for manual submission —
-   it never claims to have filed an issue it did not create.</p>
+<p><strong>The room agent reports</strong> the issue number and link back to the user. When
+   filing fails, the tool's failure says whether the issue exists. If it does
+   not, the agent shows the user the drafted title and body for manual
+   submission. If it does or may, the agent sends the user to an administrator
+   and does not file again. The agent never claims to have filed an issue it
+   did not create.</p>
 </li>
 </ol>
 <h2 id="things-to-know">Things to know</h2>
 <ul>
 <li><strong>Authentication is required.</strong> The tool attributes every request to the
-  signed-in user; an anonymous run is refused (<code>AnonymousUser</code>). Configure an
+  signed-in user; an anonymous run is refused (<code>IssueNotFiled</code>, caused by
+  <code>AnonymousUser</code>). Configure an
   <a href="https://soliplex.github.io/soliplex/config/oidc_providers/">OIDC provider</a>
   so users are identified.</li>
 <li><strong>The Gitea account needs Write access.</strong> Gitea lets a Read-only account open
   issues but silently drops their labels; the tool detects the missing label and
-  raises rather than filing an untagged request that would slip past triage (see
-  issue #59). <a href="setup/">Setup</a> covers the token requirements.</li>
+  reports it (<code>IssueFiledWithoutLabel</code>), so the agent sends the user to an
+  administrator rather than leaving an untagged request to slip past triage
+  (see issue #59). <a href="setup/">Setup</a> covers the token requirements.</li>
 <li><strong>The repository is fixed by the room config</strong>, not chosen by the agent — the
   concierge can only file against the tracking repo you configured.</li>
 </ul>

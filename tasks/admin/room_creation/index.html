@@ -1217,7 +1217,7 @@ the outcome; <code>soliplex-template</code> does the provisioning.</p>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span>--owner<span class="w"> </span>&lt;owner&gt;<span class="w"> </span>--repo<span class="w"> </span>&lt;repo&gt;
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>run<span class="w"> </span>scripts/gitea_issues.py<span class="w"> </span>show<span class="w"> </span>&lt;number&gt;<span class="w"> </span>--owner<span class="w"> </span>&lt;owner&gt;<span class="w"> </span>--repo<span class="w"> </span>&lt;repo&gt;
 </span></code></pre></div>
-<p>The body follows the room-skill's new-room template, which captures:</p>
+<p>The body (rendered by <code>create_gitea_issue</code> from a <code>NewRoomRequest</code>) captures:</p>
 <ul>
 <li><strong>Name and purpose</strong> — what the room is for.</li>
 <li><strong>Knowledge sources</strong> — the documents or data it should draw from (this drives
