@@ -3448,8 +3448,8 @@ wheels = [
 
 [[package]]
 name = "soliplex"
-version = "0.95.dev0"
-source = { git = "https://github.com/soliplex/soliplex?branch=feat-1602-metaconfig-run_input_fixups#e71e3f9e9a0789820947115db088340de9a3b752" }
+version = "0.95"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ag-ui-protocol" },
     { name = "aiohttp" },
@@ -3486,15 +3486,23 @@ dependencies = [
     { name = "starlette" },
     { name = "uvicorn", extra = ["standard"] },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/42/16/82f63b5b4d5e20b2d03871f0302619da29727e3991da755df78e29ce6480/soliplex-0.95.tar.gz", hash = "sha256:e6bdcc0b185f29bbddaa99b11740af36bb920d039090ad80fa58dddbdb2d87b3", size = 292804, upload-time = "2026-12-07T14:42:59.119Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6a/a8/acd685ea4f3f54c7de59044fea8e4a2e399e45f7fb824ba43560cb1cc1f5/soliplex-0.95-py3-none-any.whl", hash = "sha256:d2fe9c2db6700a2df2229e5eec5d47eb731ff88667e86ed8bacb66bc346202c4", size = 341527, upload-time = "2026-12-07T14:42:57.891Z" },
+]
 
 [[package]]
 name = "soliplex-a2ui"
 version = "0.2.0"
-source = { git = "https://github.com/soliplex/soliplex-a2ui?branch=refactor-8-conform-apply_user_actions-to-protocol#7d5b7598c3126114833c67323f90ae8e784c65b4" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "a2ui-core" },
     { name = "ag-ui-protocol" },
     { name = "pydantic-ai-slim" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/16/dc/a598bebc1e991d65525252949f2088c3284dfa2c4de6b3d05463c3d794a8/soliplex_a2ui-0.2.tar.gz", hash = "sha256:2d283892b45e18049d48f8883540f4c4f5afcda5f432243dd6611eb91af0c33b", size = 11532, upload-time = "2026-12-07T14:59:48.602Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/81/91/0192de419f430acf41244a645d2a1fd7ce0da69fc8bd9dfb4e91bcde7867/soliplex_a2ui-0.2-py3-none-any.whl", hash = "sha256:bb6e23c53cbe20c34c9e7328c329fb8539f5d6b4f8de411133194e791e7708b1", size = 13097, upload-time = "2026-12-07T14:59:47.61Z" },
 ]
 
 [[package]]
@@ -3538,8 +3546,8 @@ requires-dist = [
     { name = "httpx2", specifier = ">=2.12.0" },
     { name = "pyyaml" },
     { name = "ruamel-yaml" },
-    { name = "soliplex", git = "https://github.com/soliplex/soliplex?branch=feat-1602-metaconfig-run_input_fixups" },
-    { name = "soliplex-a2ui", git = "https://github.com/soliplex/soliplex-a2ui?branch=refactor-8-conform-apply_user_actions-to-protocol" },
+    { name = "soliplex", specifier = ">=0.95" },
+    { name = "soliplex-a2ui", specifier = ">=0.2.0" },
     { name = "soliplex-plumber", specifier = ">=0.6" },
     { name = "soliplex-skills", specifier = ">=0.5" },
     { name = "truststore", marker = "extra == 'truststore'" },
