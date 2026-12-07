@@ -105,9 +105,9 @@ Run the bundled script from this skill's directory with `uv run`.
    that file, the `backend/Dockerfile` `uv add` block (that Dockerfile does
    `uv init --bare` and ignores the pyproject deps, so both are needed),
 3. merges the `installation.yaml` entries it needs (`meta.tool_configs`,
-   `environment`, `secrets`). On a stack with an explicit filesystem
-   `skill_configs` allow-list, it also adds the two skills there
-   (`soliplex-concierge-room`, `soliplex-docs`), but only with
+   `meta.run_input_fixups`, `environment`, `secrets`). On a stack with an
+   explicit filesystem `skill_configs` allow-list, it also adds the two
+   skills there (`soliplex-concierge-room`, `soliplex-docs`), but only with
    `--confirm-skill-allow-list`; otherwise it stops with an error,
 4. copies the `about_soliplex` room template into `rooms/<room-id>/` (renaming
    the directory and `id:`) and wires its `room_paths` entry,
@@ -127,6 +127,12 @@ at the `soliplex-template` skill for generating one).
 
 Re-running is safe: each edit is skipped if already present (use `--force` to
 overwrite the copied rooms / skills / `scripts/gitea_issues.py`).
+
+`meta.run_input_fixups` needs a soliplex with `run_input_fixups`, which
+`soliplex-concierge` requires. Rebuild the backend before restarting it, so
+the new `soliplex-concierge` brings that soliplex. Re-running keeps an
+existing `soliplex-concierge` requirement as it is, so raise it to this
+release first, or the restarted backend refuses `installation.yaml`.
 
 ## Local Gitea service
 

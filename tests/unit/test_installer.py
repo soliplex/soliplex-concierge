@@ -5,6 +5,10 @@ import shutil
 from unittest import mock
 
 import pytest
+import soliplex_a2ui
+from ag_ui import core as agui_core
+from soliplex.config import agui as config_agui
+from soliplex.config import meta as config_meta
 
 from soliplex_concierge import installer
 
@@ -99,6 +103,16 @@ environment:
 
 secrets:
   - secret_name: "URL_SAFE_TOKEN_SECRET"
+
+room_paths:
+  - "./rooms/chat"
+"""
+
+# Variant whose 'meta:' already registers another run-input fixup.
+_INSTALLATION_META_RIF = """\
+meta:
+  run_input_fixups:
+    - func: "some.existing.fixup"
 
 room_paths:
   - "./rooms/chat"
@@ -577,6 +591,7 @@ def test_merge_installation_adds():
     for tool in installer.PROVISIONER_TOOL_CONFIGS:
         key = f"installation: meta.tool_configs ({tool})"
         assert results[key] == installer.ADDED
+    assert results["installation: meta.run_input_fixups"] == installer.ADDED
     assert results["installation: environment"] == installer.ADDED
     assert results["installation: secrets"] == installer.ADDED
     # A permissive stack auto-discovers the skills (installed under ./skills),
@@ -587,6 +602,9 @@ def test_merge_installation_adds():
     assert sorted(data["meta"]["tool_configs"]) == sorted(
         [installer.TOOL_CONFIG, *installer.PROVISIONER_TOOL_CONFIGS.values()]
     )
+    assert data["meta"]["run_input_fixups"] == [
+        {"func": installer.RUN_INPUT_FIXUP}
+    ]
     assert installer.GITEA_HOST in data["environment"]
     assert any(
         s.get("secret_name") == installer.GITEA_TOKEN_SECRET
@@ -626,6 +644,74 @@ def test_merge_installation_appends_to_existing_tool_configs():
     assert results["installation: meta.tool_configs"] == installer.ADDED
     assert installer.TOOL_CONFIG in tcs
     assert "some.Existing.ToolConfig" in tcs
+    assert _loads(new_text)["meta"]["run_input_fixups"] == [
+        {"func": installer.RUN_INPUT_FIXUP}
+    ]
+
+
+def test_merge_installation_existing_tool_configs_idempotent():
+    once, _ = installer.merge_installation(_INSTALLATION_META_TC)
+
+    twice, results = installer.merge_installation(once)
+
+    assert results["installation: meta.run_input_fixups"] == (
+        installer.UNCHANGED
+    )
+    assert twice == once
+
+
+def test_merge_installation_keeps_existing_run_input_fixups():
+    new_text, results = installer.merge_installation(_INSTALLATION_META_RIF)
+
+    funcs = [f["func"] for f in _loads(new_text)["meta"]["run_input_fixups"]]
+    assert results["installation: meta.run_input_fixups"] == installer.ADDED
+    assert sorted(funcs) == sorted(
+        ["some.existing.fixup", installer.RUN_INPUT_FIXUP]
+    )
+
+
+def test_merge_installation_existing_run_input_fixups_idempotent():
+    once, _ = installer.merge_installation(_INSTALLATION_META_RIF)
+
+    twice, results = installer.merge_installation(once)
+
+    assert results["installation: meta.run_input_fixups"] == (
+        installer.UNCHANGED
+    )
+    assert twice == once
+
+
+def test_merged_installation_turns_an_action_into_a_message(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(config_agui, "RUN_INPUT_FIXUPS", [])
+    new_text, _ = installer.merge_installation(_INSTALLATION)
+    meta = _loads(new_text)["meta"]
+    config_path = tmp_path / "installation.yaml"
+    config_path.write_text(new_text)
+
+    config_meta.InstallationConfigMeta.from_yaml(
+        config_path, {"run_input_fixups": meta["run_input_fixups"]}
+    )
+
+    run_input = agui_core.RunAgentInput(
+        thread_id="thread-1",
+        run_id="run-1",
+        state={},
+        messages=[],
+        tools=[],
+        context=[],
+        forwarded_props={
+            "a2uiAction": {"userAction": {"name": "room-access"}}
+        },
+    )
+    assert config_agui.RUN_INPUT_FIXUPS == [soliplex_a2ui.apply_user_action]
+    fixed_up = soliplex_a2ui.apply_user_action(
+        run_input=run_input, request=None, agent_deps=None
+    )
+    [message] = fixed_up.messages
+    assert isinstance(message.content, str)
+    assert message.content.startswith(soliplex_a2ui.USER_ACTION_PREFIX)
 
 
 def test_merge_installation_aborts_on_active_skill_allow_list():
@@ -1080,7 +1166,12 @@ def test_main_applies(stack, docs_skill, capsys):
     assert (skills / installer.SKILL_NAME / "SKILL.md").is_file()
     assert (skills / installer.DOCS.name / "SKILL.md").is_file()
     assert "GITEA_HOST=" in (stack / ".env").read_text()
-    assert "edit owner/repo" in capsys.readouterr().out
+    assert inst["meta"]["run_input_fixups"] == [
+        {"func": installer.RUN_INPUT_FIXUP}
+    ]
+    out = capsys.readouterr().out
+    assert "edit owner/repo" in out
+    assert "installation: meta.run_input_fixups" in out
 
 
 def test_main_dry_run(stack, capsys):

@@ -30,6 +30,12 @@ meta:
     - "soliplex_concierge.config.RequestRoomToolConfig"
     - "soliplex_concierge.config.CheckRoomRequestToolConfig"
 
+  # Turn a submitted A2UI form (the about-room's request form) into a
+  # message for the room's agent. Needs a soliplex with 'run_input_fixups'
+  # (soliplex#1603). An older soliplex refuses this installation.
+  run_input_fixups:
+    - func: "soliplex_a2ui.apply_user_action"
+
 # Point Soliplex at the directories holding the two filesystem skills the
 # about-room uses, so they are discovered: 'soliplex-concierge-room' (this
 # package's room skill) and 'soliplex-docs' (the Soliplex documentation,

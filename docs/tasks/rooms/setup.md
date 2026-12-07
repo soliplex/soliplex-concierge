@@ -55,10 +55,12 @@ It applies these idempotent edits to the stack:
   `uv add` block in an older stack (whose Dockerfile ignores the
   `pyproject.toml` deps).
 - Merges its entries into `backend/environment/installation.yaml`:
-  `meta.tool_configs` (the three tool-config classes), `environment`,
-  `secrets`, and `room_paths`. On a stack with an explicit filesystem
-  `skill_configs` allow-list, it also adds the two skills there, but only
-  with `--confirm-skill-allow-list`; otherwise it stops with an error.
+  `meta.tool_configs` (the three tool-config classes),
+  `meta.run_input_fixups` (`soliplex_a2ui.apply_user_action`),
+  `environment`, `secrets`, and `room_paths`. On a stack with an explicit
+  filesystem `skill_configs` allow-list, it also adds the two skills there,
+  but only with `--confirm-skill-allow-list`; otherwise it stops with an
+  error.
 - Copies the about-room into `backend/environment/rooms/<room-id>/`
   (`about_<compose-project-name>` by default; override with `--room-id`).
 - Downloads and installs the `soliplex-concierge-room` and `soliplex-docs`
@@ -154,13 +156,18 @@ On such an installation, do the installer's steps by hand:
 
 2. **Merge the `installation.yaml` entries** from the bundled
    [`installation-snippet.yaml`](https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/installation-snippet.yaml).
-   They register the tool-config classes via `meta.tool_configs` (Soliplex
-   resolves each tool by its dotted `tool_name`; no core edit is needed), add
-   the directories of the two filesystem skills the about-room uses
-   (`soliplex-concierge-room` and `soliplex-docs`) to
-   `filesystem_skills_paths`, and declare the `GITEA_HOST` environment
-   variable and `GITEA_ACCESS_TOKEN` secret the tool reads to call the Gitea
-   REST API (no MCP server or external binary is required).
+   They:
+   - register the tool-config classes via `meta.tool_configs` (Soliplex
+     resolves each tool by its dotted `tool_name`; no core edit is needed);
+   - register `soliplex_a2ui.apply_user_action` via `meta.run_input_fixups`,
+     which turns a submitted request form into a message for the room's
+     agent;
+   - add the directories of the two filesystem skills the about-room uses
+     (`soliplex-concierge-room` and `soliplex-docs`) to
+     `filesystem_skills_paths`, and enable both under `skill_configs`;
+   - declare the `GITEA_HOST` environment variable and `GITEA_ACCESS_TOKEN`
+     secret the tool reads to call the Gitea REST API (no MCP server or
+     external binary is required).
 
     The snippet also lists both skills under `skill_configs`. Merge that part
     **only if** your `skill_configs` already lists filesystem skills. Until it
@@ -225,7 +232,10 @@ with a "missing label" error. The connection comes from `--host` /
 
 The about-room asks for request details with an A2UI form
 (`room_request_form`), so its users need a frontend that renders A2UI
-surfaces.
+surfaces. The submitted form reaches the room's agent through the
+`soliplex_a2ui.apply_user_action` run-input fixup, which needs a soliplex
+with `meta.run_input_fixups`. An older soliplex refuses an
+`installation.yaml` that lists it.
 
 The `request_room` and `check_room_request` tools (see
 [New rooms on request](index.md#new-rooms-on-request)) need:
