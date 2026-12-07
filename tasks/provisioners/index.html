@@ -996,6 +996,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#room-id-scheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Room ID scheme
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#constructing-parsing-room-ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Constructing / parsing room IDs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#the-toolkit" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1223,9 +1245,9 @@ to an operator comes from the deployment's adapters, in its own words.</p>
 (<code>plan_room</code>, <code>admit_room</code>, <code>create_room</code>), which is how a service answers a
 request before the room exists.</p>
 <ul>
-<li><strong>Planning</strong> works out the room's owner and id, changing nothing.</li>
+<li><strong>Planning</strong> works out the room's owner and ID, changing nothing.</li>
 <li><strong>Admission</strong> checks that the backend admits the provisioner, then, holding
-  the store, refuses a room whose id anything uses already and files the
+  the store, refuses a room whose ID anything uses already and files the
   tracking issue.</li>
 <li><strong>Creation</strong>, holding the store again, checks again, then writes the room's
   files, creates its uploads area, registers its database, makes it private to
@@ -1271,32 +1293,38 @@ interfaces are in <code>soliplex_concierge.provisioner.interfaces</code>:</p>
   concierge's <code>request_timeout</code> (120 seconds by default).</li>
 </ul>
 <h3 id="the-owner-and-the-requester">The owner and the requester</h3>
-<p>A <code>RoomRequest</code> keeps who asked (<code>requester_claims</code>) apart from whom the room
-belongs to (<code>owner</code>, a <code>room_ids.RoomOwner</code>). The owner pairs the room id's
-owner part with its access rule, a soliplex ACL JSONPath over a user's claims:</p>
+<p>The person who asks for a room (the requester) need not be the user or
+group of users to whom it belongs (the owner).</p>
 <ul>
-<li>by default, <code>plan_room</code> derives the requester's own owner from one of their
-  claims (<code>Provisioner.owner_claim</code>), with a rule matching that claim's raw
-  value</li>
-<li>given <code>owner=provisioner.scheme.named_owner(...)</code>, it makes someone else
-  the owner, for instance everyone a predicate recognizes; whether the
-  requester may do that is for the caller to decide</li>
+<li><strong>By default, the requester owns the room.</strong> <code>plan_room</code> takes the owner
+  part from one of their claims (<code>Provisioner.owner_claim</code>), and the access
+  rule matches that claim's value.</li>
+<li><strong>The caller may name another owner</strong>: a person, or the group identified
+  by a predicate, via <code>owner=provisioner.scheme.named_owner(...)</code>.</li>
 </ul>
-<p>Either way, the owner part follows the provisioner's <code>scheme</code>, a
-<code>room_ids.RoomIdScheme</code>: flattened when its <code>flatten_owner</code> is set (a
-claimed owner only), lowercased unless its <code>lowercase_owner</code> is false, with
-any separator replaced and any trailing <code>.</code>, <code>_</code> or <code>-</code> stripped. Both
-parts of an id start and end with a letter or digit, and a separator holds
-neither, so a room id splits into owner and slug one way only; a requested
-slug containing the separator is refused instead.</p>
-<p>To work out a room's id without planning a request, use
-<code>provisioner.scheme.make_room_id(owner, slug)</code>, and
-<code>provisioner.scheme.parse_room_id(room_id)</code> to split one.</p>
-<p>Build a named owner's rule with <code>access_rules</code>, never by hand:
-<code>claim_rule(claim, value)</code> for one person, or <code>predicate_rule(name)</code> for a
-predicate the installation registers under <code>meta.jsonpath_functions</code>. A
-service built with <code>service.create_app</code> does this itself, from the request's
-<code>owner</code>, and refuses a predicate your <code>Authz.predicates()</code> does not list.</p>
+<h3 id="room-id-scheme">Room ID scheme</h3>
+<p>The provisioner's <code>scheme</code> (a <code>room_ids.RoomIdScheme</code>) shapes the owner part:
+of the room ID:
+- lowercasing the owner part (unless <code>lowercase_owner</code> is false),
+- replacing any separator in it
+- stripping any trailing <code>.</code>, <code>_</code> or <code>-</code>.
+For named owners, it converts any <code>@</code> into <code>_</code>.
+For owners derived from the requester's claims, it converts <code>@</code> into <code>_</code>
+when the provisioner's room ID scheme has <code>flatten_owner==True</code>.</p>
+<p>Both parts of a room ID begin and end with a letter or digit.</p>
+<p>The room ID separator cannot contain letters or digits, which means that
+a room ID can be split into its owner and slug parts cleanly.</p>
+<p>A slug may not containe the separator.</p>
+<h3 id="constructing-parsing-room-ids">Constructing / parsing room IDs</h3>
+<p>Use <code>provisioner.scheme.make_room_id(owner, slug)</code> to work out a room's
+ID without planning a request.</p>
+<p>Use <code>provisioner.scheme.parse_room_id(room_id)</code> to split a room ID into its
+<code>(owner, slug)</code> parts.</p>
+<p>Build a named owner's rule with <code>provisioner.access_rules</code>, never by hand:
+- Use <code>access_rules.claim_rule(claim, value)</code> for one person
+- Use <code>access_rules.predicate_rule(name)</code> for a predicate.</p>
+<p>A service built with <code>service.create_app</code> does this itself, using the request's
+<code>owner</code>:  it refuses unknown predicates.</p>
 <p>For example, with a <code>provisioner</code> built as in <a href="#the-toolkit">The toolkit</a>
 and its defaults, a user asking for a room for themselves gives it a title;
 the slug derives from that, and the owner part from their
@@ -1312,9 +1340,9 @@ the slug derives from that, and the owner part from their
 </span></code></pre></div>
 <p>The access rule matches the raw claim value, <code>Alice.Smith</code>, so the
 lowercasing never costs Alice her room.</p>
-<p>An admin creating a room for a group names its owner, identified by a
-predicate the installation registers (here <code>is_foreman</code>); the owner part is
-normalized the same way, and the admin stays the requester:</p>
+<p>To create a room for a group, the admin names the predicate which defines
+the group (<code>is_foreman</code>). The room ID owner part is
+normalized the same way, and the admin is recorded as the requester:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">foremen</span> <span class="o">=</span> <span class="n">provisioner</span><span class="o">.</span><span class="n">scheme</span><span class="o">.</span><span class="n">named_owner</span><span class="p">(</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="s2">&quot;Foremen&quot;</span><span class="p">,</span> <span class="n">access_rules</span><span class="o">.</span><span class="n">predicate_rule</span><span class="p">(</span><span class="s2">&quot;is_foreman&quot;</span><span class="p">)</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="p">)</span>
@@ -1398,7 +1426,7 @@ same way.</p>
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">authz</span><span class="o">=</span><span class="n">authz</span><span class="p">,</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span>
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">tracker</span><span class="o">=</span><span class="n">tracker</span><span class="p">,</span>  <span class="c1"># or None</span>
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="c1"># scheme=room_ids.RoomIdScheme(separator=&quot;:&quot;),  # to change id rules</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="c1"># scheme=room_ids.RoomIdScheme(separator=&quot;:&quot;),  # to change ID rules</span>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">)</span>
 </span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">provisioned</span> <span class="o">=</span> <span class="n">provision</span><span class="o">.</span><span class="n">provision_room</span><span class="p">(</span>
 </span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">requester_claims</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s2">&quot;Q3 Plans&quot;</span><span class="p">,</span> <span class="n">provisioner</span><span class="o">=</span><span class="n">provisioner</span>

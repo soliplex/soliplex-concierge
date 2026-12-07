@@ -1622,10 +1622,12 @@ and an answer naming another version of it fails with <code>IncompatibleService<
 <p>Sends <code>POST /rooms</code>. Returns <code>RoomRequestAccepted(status="accepted",
 room_id, issue_url)</code> when the service is creating the room, and
 <code>RoomRequestAccepted(status="not_admitted")</code> when it does not admit the user.
-<code>owner</code>, with either <code>owner_claim</code> and <code>owner_value</code> or <code>owner_predicate</code>,
-names a room owner other than the user; a service refusing that (the user is
-not an admin) returns <code>status="owner_not_permitted"</code>. The body carries only
-the fields given, so services that predate them never see them.
+<code>owner_claim</code> and <code>owner_value</code> (with an optional <code>owner</code>, which the
+service otherwise derives from the value), or <code>owner_predicate</code> with
+<code>owner</code>, name a room owner other than the user; a service refusing that
+(the user is not an admin) returns <code>status="owner_not_permitted"</code>. The body
+carries only the fields given, so services that predate them never see
+them.
 When the service does not answer within <code>request_timeout</code>, it asks once
 more; a <code>409</code> naming the room (<code>"room_id"</code>) then returns
 <code>RoomRequestAccepted(status="already_requested", room_id)</code>.</p>
@@ -1637,7 +1639,7 @@ steps and <code>error</code>. <code>RoomRequestState</code> is the API's <code>R
 <ul>
 <li><code>BadSlug(pydantic_ai.ModelRetry)</code> — the slug the model passed is unusable.</li>
 <li><code>OwnerIncomplete(pydantic_ai.ModelRetry)</code> — the owner arguments are in
-  neither form, or both.</li>
+  neither form, or both, or name a predicate without an <code>owner</code>.</li>
 <li><code>UnknownPredicateName(pydantic_ai.ModelRetry)</code> — <code>owner_predicate</code> is not
   one the installation registers; the message lists those it does.</li>
 <li><code>BadOwner(pydantic_ai.ModelRetry)</code> — the service refused the named owner
@@ -1692,7 +1694,9 @@ constants.</p>
   and <code>owner</code> (no other fields).</li>
 <li><code>RoomOwner</code> — an owner an admin names: <code>owner</code> (the id's owner part), with
   either <code>claim</code> and <code>value</code> or <code>predicate</code>; any other combination raises
-  <code>OwnerFormInvalid(ValueError)</code>, which keeps them as attributes.</li>
+  <code>OwnerFormInvalid(ValueError)</code>, which keeps them as attributes. <code>owner</code>
+  may be left out with <code>claim</code> and <code>value</code> (the service derives it from the
+  value), but not with <code>predicate</code>: <code>OwnerPartMissing(ValueError)</code>.</li>
 <li><code>Accepted</code> — the <code>202</code> answer: <code>room_id</code>, <code>issue_url</code>.</li>
 <li><code>RequestState</code> — the <code>GET /rooms/{room_id}</code> answer: <code>room_id</code>, <code>state</code> (a
   <code>State</code>), <code>issue_url</code>, <code>incomplete</code>, <code>error</code>.</li>
@@ -1714,7 +1718,8 @@ constants.</p>
   <code>check_refuses_an_invalid_token</code>, <code>check_refuses_the_unadmitted</code>,
   <code>check_rejects_a_malformed_body</code>, <code>check_rejects_a_bad_slug</code>,
   <code>check_refuses_a_named_owner_from_a_non_admin</code>, <code>check_rejects_a_bad_owner</code>,
-  <code>check_admin_names_an_owner</code>, <code>check_rejects_an_unknown_predicate</code>,
+  <code>check_admin_names_an_owner</code>, <code>check_admin_names_an_owner_by_email</code>,
+  <code>check_rejects_an_unknown_predicate</code>,
   <code>check_accepts_and_reports</code>, <code>check_hides_requests_from_others</code>,
   <code>check_reports_unknown_requests</code>, <code>check_refuses_an_existing_room</code> — each
   takes the harness.</li>
@@ -1738,7 +1743,8 @@ a separator holds neither, owner parts have it replaced (and any trailing
   <code>owner_from_claims(claims, *, claim=DEFAULT_OWNER_CLAIM)</code> (the requester's
   own owner, its rule matching the claim's raw value),
   <code>named_owner(owner, json_path)</code> (any other owner, such as a group, with a
-  rule from <code>access_rules</code>), <code>make_room_id(owner, slug)</code>,
+  rule from <code>access_rules</code>; always flattened, so an email address may name
+  it), <code>make_room_id(owner, slug)</code>,
   <code>parse_room_id(room_id)</code>, <code>slugify(name)</code>, <code>validate_slug(slug)</code>,
   <code>without_separator(value)</code>, <code>is_segment(value)</code>.</li>
 <li><code>RoomOwner(owner, json_path)</code> — the id's owner part, and the access rule (a
