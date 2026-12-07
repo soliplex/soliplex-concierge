@@ -536,9 +536,9 @@ individually-testable edits. It depends on `ruamel.yaml` and `soliplex-skills`
   template); the shim prepends its own bundled path. Resolves the stack and
   assets, runs `apply`, and returns a process exit code (`0` ok, `2` on
   `InstallerError`).
-- `apply(stack, assets, room_skill, docs_skill, opts) -> dict[str, str]` — make
-  every change idempotently against `stack`, returning a `{target: action}`
-  map. `room_skill` / `docs_skill` are the resolved skill trees to install (or
+- `apply(stack, assets, docs_skill, opts) -> dict[str, str]` — make every
+  change idempotently against `stack`, returning a `{target: action}` map.
+  `docs_skill` is the resolved `soliplex-docs` skill tree to install (or
   `None` to skip).
 
 **`class Options`** *(keyword-only dataclass)* — one apply run's resolved
@@ -570,8 +570,8 @@ own message:
   `pointer_tag`, `dir_flag` (the `--…-skill-dir` flag named in download-failure
   hints), `pointer_manifest`. Its `published` property adapts it to a
   `soliplex_skills.install.PublishedSkill` for downloading.
-- `ROOM`, `DOCS` — the two `PublishedSkill` specs installed into a stack
-  (`soliplex-concierge-room` and `soliplex-docs`).
+- `DOCS` — the `PublishedSkill` spec for the `soliplex-docs` skill installed
+  into a stack.
 - `resolve_published_skill(spec, override, version, opts, stack, ctx) -> Path | None`
   — locate a skill tree to install: the `override` local dir, else download the
   published release (via `soliplex_skills.install.download_skill`, mapping its
@@ -606,9 +606,9 @@ just "compute, don't write"; `action` is `ADDED` or `UNCHANGED`:
 - `merge_installation(text, *, confirm_skill_allow_list=False) ->
   (new_text, {target: action})` — surgically merge the `installation.yaml`
   entries: the three `meta.tool_configs` classes, `environment`, `secrets`,
-  and the two filesystem `skill_configs` (`room_paths` is wired by
-  `install_room`). The `skill_configs` targets come back `COVERED` on a
-  permissive stack; on one with an explicit allow-list they are added only
+  and the `soliplex-docs` filesystem `skill_configs` entry (`room_paths` is
+  wired by `install_room`). The `skill_configs` target comes back `COVERED` on
+  a permissive stack; on one with an explicit allow-list it is added only
   when `confirm_skill_allow_list` is true, and otherwise it raises
   `SkillAllowListActive`.
 - `update_env(text, host, token)` — add the `GITEA_HOST` / `GITEA_ACCESS_TOKEN`
@@ -623,8 +623,7 @@ just "compute, don't write"; `action` is `ADDED` or `UNCHANGED`:
   stack and defang it (via `soliplex_skills.install.defang_skill`).
 - `install_gitea_script(stack, opts)` — write the admin `gitea_issues.py` CLI.
 
-**Constants** — `ADDED` / `UNCHANGED` (action strings); `SKILL_NAME` and
-`STACK_MARKERS`; the wiring constants `DIST`, `TOOL_CONFIG`, `GITEA_TOOL`,
+**Constants** — `ADDED` / `UNCHANGED` (action strings); `STACK_MARKERS`; the wiring constants `DIST`, `TOOL_CONFIG`, `GITEA_TOOL`,
 `GITEA_HOST`, `GITEA_TOKEN_SECRET`, `ASSET_ROOM`; `DEFAULT_GITEA_HOST` /
 `DEFAULT_GITEA_TOKEN`; `LOCAL_GITEA_OWNER` / `LOCAL_GITEA_REPO` (the service
 account and repo `soliplex-template`'s `init_gitea.py` provisions, defaulted into

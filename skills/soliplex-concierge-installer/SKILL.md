@@ -4,13 +4,13 @@ description: |
     Wire the `soliplex-concierge` extension into a target Soliplex stack by
     running this skill's bundled `scripts/install_concierge.py` (via `uv run`, no install
     needed). It creates the `about_<project>` room (hosting the
-    `create_gitea_issue` tool and the `soliplex-concierge-room` skill) and
-    merges the required `installation.yaml` entries. Use when a user wants to
+    `create_gitea_issue`, `request_room` and `check_room_request` tools)
+    and merges the required `installation.yaml` entries. Use when a user wants to
     add room-request / Gitea-issue filing to an existing
     soliplex-template-generated stack.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
 ---
 
 # Soliplex concierge installer
@@ -40,13 +40,11 @@ This skill is meant to be used alongside two sibling skills:
    account has **Write** access to it (not just Read): Gitea lets a Read-only
    account open issues but silently drops their labels, so requests would be
    filed untagged (see [issue #59]).
-4. Network access to GitHub: two filesystem skills are downloaded from their
-   published releases by default — `soliplex-concierge-room` (from
-   `soliplex/soliplex-concierge`, the `room-skill-latest` pointer) and
-   `soliplex-docs` (from `soliplex/soliplex`, the `docs-latest` pointer). Pin a
-   build with `--room-skill-version` / `--docs-skill-version`, or install
-   offline from a local copy with `--room-skill-dir` / `--docs-skill-dir` (see
-   the flags below). Set `GITHUB_TOKEN` / `GH_TOKEN` to raise the GitHub rate
+4. Network access to GitHub: the `soliplex-docs` filesystem skill is
+   downloaded from its published release by default (from `soliplex/soliplex`,
+   the `docs-latest` pointer). Pin a build with `--docs-skill-version`, or
+   install offline from a local copy with `--docs-skill-dir` (see the flags
+   below). Set `GITHUB_TOKEN` / `GH_TOKEN` to raise the GitHub rate
    limit if needed.
 
 ## Steps
@@ -88,12 +86,10 @@ Run the bundled script from this skill's directory with `uv run`.
   OS trust store (an enterprise/internal CA) rather than certifi's bundle. If
   the bare dependency is already present, the extra is not added on a re-run —
   edit it by hand in that case.
-- `--room-skill-version <tag>` / `--docs-skill-version <tag>` — published tag to
-  install for the room skill (default: `room-skill-latest`) / the docs skill
-  (default: `docs-latest`); e.g. a rolling build or `v0.4` / `v0.69`.
-- `--room-skill-dir <dir>` / `--docs-skill-dir <dir>` — install the
-  `soliplex-concierge-room` / `soliplex-docs` skill from a local directory
-  instead of downloading (offline / development).
+- `--docs-skill-version <tag>` — published tag to install for the docs skill
+  (default: `docs-latest`); e.g. a rolling build or `v0.69`.
+- `--docs-skill-dir <dir>` — install the `soliplex-docs` skill from a local
+  directory instead of downloading (offline / development).
 - `--room-id` — room id to create (default: `about_<compose-project-name>`).
 - `--force` — overwrite an existing room/skill; `--dry-run` — report only.
 
@@ -106,13 +102,12 @@ Run the bundled script from this skill's directory with `uv run`.
    `uv init --bare` and ignores the pyproject deps, so both are needed),
 3. merges the `installation.yaml` entries it needs (`meta.tool_configs`,
    `meta.run_input_fixups`, `environment`, `secrets`). On a stack with an
-   explicit filesystem `skill_configs` allow-list, it also adds the two
-   skills there (`soliplex-concierge-room`, `soliplex-docs`), but only with
+   explicit filesystem `skill_configs` allow-list, it also adds the
+   `soliplex-docs` skill there, but only with
    `--confirm-skill-allow-list`; otherwise it stops with an error,
 4. copies the `about_soliplex` room template into `rooms/<room-id>/` (renaming
    the directory and `id:`) and wires its `room_paths` entry,
-5. downloads + copies the `soliplex-concierge-room` and `soliplex-docs`
-   filesystem skills into `skills/`,
+5. downloads + copies the `soliplex-docs` filesystem skill into `skills/`,
 6. adds `GITEA_HOST` / `GITEA_ACCESS_TOKEN` placeholders to `.env` (skipped for a
    local-Gitea stack — see below), and
 7. writes the admin `gitea_issues.py` request-triage CLI into `scripts/`
@@ -149,15 +144,13 @@ populate. Order: run the installer → `docker compose up -d` →
 ## Verify
 
 - The script prints a per-target summary (`added`, `unchanged` or `covered`);
-  confirm the room, both skills, and `installation.yaml` entries are accounted
-  for. `covered` is expected for the two `skill_configs` entries on a stack
-  without a filesystem allow-list: the skills are discovered under `skills/`,
-  so no entry is written.
-- Confirm `backend/environment/skills/soliplex-concierge-room/SKILL.md` and
-  `backend/environment/skills/soliplex-docs/SKILL.md` exist. Only on a stack
-  with a filesystem `skill_configs` allow-list, also confirm `installation.yaml`
-  lists `skill_name: "soliplex-concierge-room"` and
-  `skill_name: "soliplex-docs"`.
+  confirm the room, the docs skill, and `installation.yaml` entries are
+  accounted for. `covered` is expected for the `skill_configs` entry on a stack
+  without a filesystem allow-list: the skill is discovered under `skills/`, so
+  no entry is written.
+- Confirm `backend/environment/skills/soliplex-docs/SKILL.md` exists. Only on a
+  stack with a filesystem `skill_configs` allow-list, also confirm
+  `installation.yaml` lists `skill_name: "soliplex-docs"`.
 - Set real `GITEA_HOST` / `GITEA_ACCESS_TOKEN` in `.env`, then
   `docker compose build backend && docker compose up -d`.
 - Confirm `scripts/gitea_issues.py` exists and runs:

@@ -42,8 +42,8 @@ bundle automatically, so you never pass it there.
 | `--no-local-gitea` | skip local-Gitea auto-detection; keep the external-Gitea defaults |
 | `--version <X.Y>` | pin the `soliplex-concierge` dependency added to the stack (`latest` for newest; omitted warns about skew) |
 | `--with-truststore` | install the `[truststore]` extra (verify TLS against the OS trust store; [issue #46]) |
-| `--room-skill-version` / `--docs-skill-version` | published tag to install for the room / docs skill |
-| `--room-skill-dir` / `--docs-skill-dir` | install the room / docs skill from a local directory |
+| `--docs-skill-version` | published tag to install for the docs skill |
+| `--docs-skill-dir` | install the docs skill from a local directory |
 | `--room-id` | room id to create (default `about_<compose-project-name>`) |
 | `--force` | overwrite an existing room/skill |
 | `--dry-run` | report changes without writing |

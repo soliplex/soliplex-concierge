@@ -32,11 +32,11 @@ def test_main_builds_named_skill(built, monkeypatch):
         mock.Mock(return_value="feedface"),
     )
 
-    rc = build_skills.main(["--skill", "soliplex-concierge-room"])
+    rc = build_skills.main(["--skill", "soliplex-concierge-admin"])
 
     assert rc == 0
     built.assert_called_once_with(
-        "soliplex-concierge-room",
+        "soliplex-concierge-admin",
         src=build_skills.SKILLS_DIR,
         dist=build_skills.DIST,
         commit="feedface",
@@ -122,7 +122,7 @@ def test_main_forwards_version_and_date(built):
 
 def test_main_reports_build_error(built, monkeypatch, capsys):
     built.side_effect = build.ValidationFailed(
-        "soliplex-concierge-room", ["bad frontmatter"]
+        "soliplex-concierge-admin", ["bad frontmatter"]
     )
     monkeypatch.setattr(
         build_skills.build,
@@ -130,7 +130,7 @@ def test_main_reports_build_error(built, monkeypatch, capsys):
         mock.Mock(return_value="abc1234"),
     )
 
-    rc = build_skills.main(["--skill", "soliplex-concierge-room"])
+    rc = build_skills.main(["--skill", "soliplex-concierge-admin"])
 
     assert rc == 1
     assert "bad frontmatter" in capsys.readouterr().err
