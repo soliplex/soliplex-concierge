@@ -1362,10 +1362,12 @@ every change idempotently.</p>
   <code>uv add</code> block in an older stack (whose Dockerfile ignores the
   <code>pyproject.toml</code> deps).</li>
 <li>Merges its entries into <code>backend/environment/installation.yaml</code>:
-  <code>meta.tool_configs</code> (the three tool-config classes), <code>environment</code>,
-  <code>secrets</code>, and <code>room_paths</code>. On a stack with an explicit filesystem
-  <code>skill_configs</code> allow-list, it also adds the two skills there, but only
-  with <code>--confirm-skill-allow-list</code>; otherwise it stops with an error.</li>
+  <code>meta.tool_configs</code> (the three tool-config classes),
+  <code>meta.run_input_fixups</code> (<code>soliplex_a2ui.apply_user_action</code>),
+  <code>environment</code>, <code>secrets</code>, and <code>room_paths</code>. On a stack with an explicit
+  filesystem <code>skill_configs</code> allow-list, it also adds the two skills there,
+  but only with <code>--confirm-skill-allow-list</code>; otherwise it stops with an
+  error.</li>
 <li>Copies the about-room into <code>backend/environment/rooms/&lt;room-id&gt;/</code>
   (<code>about_&lt;compose-project-name&gt;</code> by default; override with <code>--room-id</code>).</li>
 <li>Downloads and installs the <code>soliplex-concierge-room</code> and <code>soliplex-docs</code>
@@ -1456,13 +1458,20 @@ instead so the tool verifies TLS against the OS trust store (<a href="https://gi
 <li>
 <p><strong>Merge the <code>installation.yaml</code> entries</strong> from the bundled
    <a href="https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/installation-snippet.yaml"><code>installation-snippet.yaml</code></a>.
-   They register the tool-config classes via <code>meta.tool_configs</code> (Soliplex
-   resolves each tool by its dotted <code>tool_name</code>; no core edit is needed), add
-   the directories of the two filesystem skills the about-room uses
-   (<code>soliplex-concierge-room</code> and <code>soliplex-docs</code>) to
-   <code>filesystem_skills_paths</code>, and declare the <code>GITEA_HOST</code> environment
-   variable and <code>GITEA_ACCESS_TOKEN</code> secret the tool reads to call the Gitea
-   REST API (no MCP server or external binary is required).</p>
+   They:</p>
+</li>
+<li>register the tool-config classes via <code>meta.tool_configs</code> (Soliplex
+     resolves each tool by its dotted <code>tool_name</code>; no core edit is needed);</li>
+<li>register <code>soliplex_a2ui.apply_user_action</code> via <code>meta.run_input_fixups</code>,
+     which turns a submitted request form into a message for the room's
+     agent;</li>
+<li>add the directories of the two filesystem skills the about-room uses
+     (<code>soliplex-concierge-room</code> and <code>soliplex-docs</code>) to
+     <code>filesystem_skills_paths</code>, and enable both under <code>skill_configs</code>;</li>
+<li>
+<p>declare the <code>GITEA_HOST</code> environment variable and <code>GITEA_ACCESS_TOKEN</code>
+     secret the tool reads to call the Gitea REST API (no MCP server or
+     external binary is required).</p>
 <p>The snippet also lists both skills under <code>skill_configs</code>. Merge that part
 <strong>only if</strong> your <code>skill_configs</code> already lists filesystem skills. Until it
 names one, Soliplex loads every filesystem skill it finds; after that, it
@@ -1524,6 +1533,12 @@ with a "missing label" error. The connection comes from <code>--host</code> /
 <code>GITEA_HOST</code> and <code>--token</code> / <code>GITEA_ACCESS_TOKEN</code>; see
 <a href="../../admin/#the-gitea_issuespy-cli">Administering requests</a>.</p>
 <h2 id="configuring-the-about-room">Configuring the about-room</h2>
+<p>The about-room asks for request details with an A2UI form
+(<code>room_request_form</code>), so its users need a frontend that renders A2UI
+surfaces. The submitted form reaches the room's agent through the
+<code>soliplex_a2ui.apply_user_action</code> run-input fixup, which needs a soliplex
+with <code>meta.run_input_fixups</code>. An older soliplex refuses an
+<code>installation.yaml</code> that lists it.</p>
 <p>The <code>request_room</code> and <code>check_room_request</code> tools (see
 <a href="../#new-rooms-on-request">New rooms on request</a>) need:</p>
 <ul>
