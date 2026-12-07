@@ -1165,7 +1165,7 @@ dependency automatically — it only needs <code>uv</code> on the <code>PATH</co
 </ul>
 <p>For an enterprise / internal CA, add <code>--with truststore</code> to the <code>uv run</code>
 invocation so the script verifies against the OS trust store — e.g.
-<code>uv run --with truststore scripts/gitea_issues.py list …</code> (issue #46).</p>
+<code>uv run --with truststore scripts/gitea_issues.py list …</code> (<a href="https://github.com/soliplex/soliplex-concierge/issues/46">issue #46</a>).</p>
 <h2 id="labels">Labels</h2>
 <p>The concierge tags each request with an <strong>issue-type</strong> label; the admin records
 the outcome with a <strong>decision</strong> label:</p>
@@ -1200,8 +1200,9 @@ the outcome with a <strong>decision</strong> label:</p>
 </tr>
 </tbody>
 </table>
-<p>Run <code>init</code> <strong>once per tracking repository</strong> to create them (idempotent —
-re-running reports each as <code>created</code> or <code>exists</code>):</p>
+<p>Run <code>init</code> <strong>once per tracking repository</strong> to create them, before approving
+or denying any request (see
+<a href="../rooms/setup/#create-the-request-labels">Create the request labels</a>):</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>scripts/gitea_issues.py<span class="w"> </span>init<span class="w"> </span>--owner<span class="w"> </span>&lt;owner&gt;<span class="w"> </span>--repo<span class="w"> </span>&lt;repo&gt;
 </span></code></pre></div>
 <h2 id="listing-and-filtering">Listing and filtering</h2>

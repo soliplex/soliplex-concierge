@@ -1273,9 +1273,10 @@ missing or invalid token gets <code>401</code>, with a <code>WWW-Authenticate: B
 room's id is <code>&lt;owner&gt;&lt;separator&gt;&lt;slug&gt;</code>, the separator being the
 deployment's (by default <code>--</code>, as in <code>alice--q3-plans</code>). The owner part
 derives from one of the requester's claims: lowercased by default, with any
-separator in it replaced and any trailing <code>.</code>, <code>_</code> or <code>-</code> stripped. The slug derives from the request's <code>name</code>, unless
-the request asks for a specific <code>slug</code>; one that does not fit (including one
-containing the separator) is a <code>400</code>, and the caller may retry with another.</p>
+separator in it replaced and any trailing <code>.</code>, <code>_</code> or <code>-</code> stripped. The slug
+derives from the request's <code>name</code>, unless the request asks for a specific
+<code>slug</code>; one that does not fit (including one containing the separator) is a
+<code>400</code>, and the caller may retry with another.</p>
 <p>An admin may make someone other than themselves the room's owner with the
 optional <code>owner</code>, a <code>RoomOwner</code>. <code>owner.owner</code> is the room id's owner part,
 normalized as a claimed one is (lowercased by default, any separator
@@ -1341,7 +1342,7 @@ requester is still the one who asked, and may see the request.</p>
 </tr>
 <tr>
 <td><code>422</code></td>
-<td></td>
+<td>FastAPI validation error: <code>detail</code>, a list of <code>{type, loc, msg, ...}</code></td>
 <td>The body is not a <code>RoomRequest</code> (including an <code>owner</code> in neither form, or both)</td>
 </tr>
 <tr>

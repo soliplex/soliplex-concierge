@@ -1051,17 +1051,9 @@ allow-list. To wire it by hand, unpack the release tarball into the
 installation's <code>skills/</code> directory (and add a <code>skill_configs</code> entry only if
 you keep such an allow-list) — see the manual steps in
 <a href="../../tasks/rooms/setup/">Setup</a>.</p>
-<p><strong>Keeping it current.</strong> After installing the published tarball in a coding
-agent, the skill contains <code>scripts/skill_versions.py</code>, which can <code>list</code>,
-<code>diff</code>, and <code>upgrade</code> the skill against the published builds — see the
-<a href="https://soliplex.github.io/soliplex-skills/mechanisms/versions-cli/"><code>soliplex-skills</code> versions CLI docs</a>.</p>
-<p>When installed in a Soliplex room, however, this skill runs inside the room's
-agent rather than a coding agent. Room users should never reach machinery that
-rewrites files and calls out to GitHub/PyPI, and therefore the
-<a href="../soliplex-concierge-installer/">installer</a> <strong>strips that helper
-from the copy it drops into a stack</strong>. To update an installed copy, re-run the
-installer's <code>install_concierge.py</code> (with <code>--force</code>) against the stack
-from a coding agent.</p>
+<p><strong>Keeping it current.</strong> To update the copy in a stack, re-run the
+installer's <code>install_concierge.py</code> with
+<a href="../../tasks/rooms/setup/#useful-flags"><code>--force</code></a>.</p>
 
 
 

@@ -1195,12 +1195,12 @@ holding the user's claims, signed with the installation's
 </li>
 <li>
 <p><strong>The room agent gathers the details</strong> with follow-up questions:</p>
-</li>
+<ul>
 <li><em>New room</em> — proposed name and purpose, the documents or knowledge
-     sources it should draw from, who should have access, and any tools or
-     skills it should provide.</li>
-<li>
-<p><em>Access request</em> — which room, and why access is needed.</p>
+  sources it should draw from, who should have access, and any tools or
+  skills it should provide.</li>
+<li><em>Access request</em> — which room, and why access is needed.</li>
+</ul>
 </li>
 <li>
 <p><strong>The room agent files the request</strong> by calling <code>create_gitea_issue</code>
@@ -1208,18 +1208,19 @@ holding the user's claims, signed with the installation's
    <code>NewRoomRequest</code> or a <code>RoomAccessRequest</code>. The target repository is fixed by
    the room's tool configuration, so the agent cannot file against an arbitrary
    repo. The tool:</p>
-</li>
+<ul>
 <li>renders the issue's title and Markdown body from the request, writing
-     <code>*(not provided)*</code> for anything missing so the reviewer knows to follow up;</li>
+  <code>*(not provided)*</code> for anything missing so the reviewer knows to
+  follow up;</li>
 <li>ensures the request-type label (<code>new-room</code> / <code>room-access</code>) exists,
-     creating it if needed, and tags the issue with it;</li>
+  creating it if needed, and tags the issue with it;</li>
 <li><strong>attaches the requesting user's profile</strong> to the issue as a YAML file
-     (<code>user-profile.yaml</code> by default), so the requester's identity is recorded
-     without the agent transcribing it — see <a href="../admin/room_access/">Room access</a>.
-     If Gitea refuses the attachment (e.g. its <code>[attachment] ALLOWED_TYPES</code>
-     lacks <code>.yaml</code>), the profile goes into a comment on the issue instead;</li>
-<li>
-<p>returns the issue number and URL.</p>
+  (<code>user-profile.yaml</code> by default), so the requester's identity is recorded
+  without the agent transcribing it — see <a href="../admin/room_access/">Room access</a>.
+  If Gitea refuses the attachment (e.g. its <code>[attachment] ALLOWED_TYPES</code>
+  lacks <code>.yaml</code>), the profile goes into a comment on the issue instead;</li>
+<li>returns the issue number and URL.</li>
+</ul>
 </li>
 <li>
 <p><strong>The room agent reports</strong> the issue number and link back to the user. When
@@ -1241,7 +1242,7 @@ holding the user's claims, signed with the installation's
   issues but silently drops their labels; the tool detects the missing label and
   reports it (<code>IssueFiledWithoutLabel</code>), so the agent sends the user to an
   administrator rather than leaving an untagged request to slip past triage
-  (see issue #59). <a href="setup/">Setup</a> covers the token requirements.</li>
+  (see <a href="https://github.com/soliplex/soliplex-concierge/issues/59">issue #59</a>).  <a href="setup/">Setup</a> covers the token requirements.</li>
 <li><strong>The repository is fixed by the room config</strong>, not chosen by the agent — the
   concierge can only file against the tracking repo you configured.</li>
 </ul>

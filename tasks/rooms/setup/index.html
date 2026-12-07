@@ -500,10 +500,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#manual-wiring" class="md-nav__link">
+  <a href="#customized-installations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Manual wiring
+        Customized installations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#create-the-request-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create the request labels
       </span>
     </span>
   </a>
@@ -1131,10 +1142,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#manual-wiring" class="md-nav__link">
+  <a href="#customized-installations" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Manual wiring
+        Customized installations
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#create-the-request-labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create the request labels
       </span>
     </span>
   </a>
@@ -1301,20 +1323,23 @@ tools, and declaring the Gitea connection. This page covers:</p>
   which does all of this for you on a
   <a href="https://github.com/soliplex/soliplex-template"><code>soliplex-template</code></a>-generated
   stack</li>
-<li><a href="#manual-wiring">installing it by hand</a>, on any other installation</li>
+<li><a href="#customized-installations">customized installations</a>: wiring it by hand
+  on a stack <code>soliplex-template</code> did not generate</li>
+<li><a href="#create-the-request-labels">creating the request labels</a>, once per
+  tracking repository, however you installed</li>
 <li><a href="#configuring-the-about-room">configuring the about-room</a>, however it was
   installed: what it needs to create rooms on request, bringing an older
   about-room up to date, and what it answers questions from</li>
 </ul>
-<p>Either way you install it, you will need a Gitea repository to file requests against, and an
-access token whose account has <strong>Write</strong> access to it — not just Read. Gitea
-lets a Read-only account open issues but silently drops their labels, so
-requests would be filed untagged and slip past triage (issue #59).
-A fine-grained token additionally needs the <code>write:issue</code> and <code>read:repository</code>
-scopes.</p>
+<p>Either way you install it, you will need a Gitea repository to file requests
+against, and an access token whose account has <strong>Write</strong> access to it — not
+just Read. Gitea lets a Read-only account open issues but silently drops their
+labels, so requests would be filed untagged and slip past triage
+(<a href="https://github.com/soliplex/soliplex-concierge/issues/59">issue #59</a>). A fine-grained token additionally needs the <code>write:issue</code> and
+<code>read:repository</code> scopes.</p>
 <h2 id="the-installer-skill-recommended">The installer skill (recommended)</h2>
-<p>Run the <code>soliplex-concierge-installer</code> skill from an external coding agent (e.g.
-Claude Code). It runs its bundled <code>scripts/install_concierge.py</code> with
+<p>Run the <code>soliplex-concierge-installer</code> skill from an external coding agent
+(e.g. Claude Code). It runs its bundled <code>scripts/install_concierge.py</code> with
 <code>uv run</code> — a thin shim that provisions <code>soliplex-concierge</code> from its
 <a href="https://peps.python.org/pep-0723/">PEP 723</a> header (so no install step is
 needed) and delegates to the <code>soliplex_concierge.installer</code> module — applying
@@ -1344,10 +1369,12 @@ every change idempotently.</p>
 <li>Copies the about-room into <code>backend/environment/rooms/&lt;room-id&gt;/</code>
   (<code>about_&lt;compose-project-name&gt;</code> by default; override with <code>--room-id</code>).</li>
 <li>Downloads and installs the <code>soliplex-concierge-room</code> and <code>soliplex-docs</code>
-  filesystem skills into <code>backend/environment/skills/</code>.</li>
-<li>Appends the <code>GITEA_HOST</code> / <code>GITEA_ACCESS_TOKEN</code> placeholders to <code>.env</code> — unless
-  the stack ships a <strong>local Gitea service</strong> (see below), in which case <code>.env</code> is
-  left for that service's own <code>scripts/init_gitea.py</code> to populate.</li>
+  filesystem skills into <code>backend/environment/skills/</code>, stripping their
+  <code>scripts/skill_versions.py</code> helper: it rewrites files and calls out to
+  GitHub / PyPI, which room users must never reach.</li>
+<li>Appends the <code>GITEA_HOST</code> / <code>GITEA_ACCESS_TOKEN</code> placeholders to <code>.env</code> —
+  unless the stack ships a <strong>local Gitea service</strong> (see below), in which case
+  <code>.env</code> is left for that service's own <code>scripts/init_gitea.py</code> to populate.</li>
 <li>Writes the admin <code>scripts/gitea_issues.py</code> CLI (see
   <a href="../../admin/">Admin</a>).</li>
 </ul>
@@ -1363,76 +1390,139 @@ every change idempotently.</p>
 <li><code>--with-truststore</code> — install the <code>soliplex-concierge[truststore]</code> extra
   so the tool verifies TLS against the OS trust store rather than <code>certifi</code>'s
   bundle; use when the Gitea host's certificate chains to an enterprise /
-  internal CA (issue #46).</li>
+  internal CA (<a href="https://github.com/soliplex/soliplex-concierge/issues/46">issue #46</a>).</li>
 <li><code>--room-skill-dir</code> / <code>--docs-skill-dir</code> (or <code>--room-skill-version</code> /
   <code>--docs-skill-version</code>) — install the skills from a local copy or a pinned
   tag instead of downloading the latest.</li>
-<li><code>--force</code> — overwrite an existing room/skill.</li>
+<li><code>--force</code> — overwrite an existing room/skill. This replaces the whole room
+  directory, so any edits to its <code>room_config.yaml</code> (the Gitea <code>owner</code> /
+  <code>repo</code>, <code>exclude_claims</code>, a RAG <code>skill_configs</code> block, tool settings) and
+  <code>prompt.txt</code> are lost: copy them aside first and re-apply them afterwards.</li>
 </ul>
 <p>Afterwards, set the real Gitea values in <code>.env</code> and rebuild:
 <code>docker compose build backend &amp;&amp; docker compose up -d</code>. Confirm both skills are
 present under <code>backend/environment/skills/</code> and that
-<code>uv run scripts/gitea_issues.py --help</code> works.</p>
+<code>uv run scripts/gitea_issues.py --help</code> works, then
+<a href="#create-the-request-labels">create the request labels</a>.</p>
 <h3 id="local-gitea-service">Local Gitea service</h3>
-<p>When the target stack was generated by <code>soliplex-template</code> with <code>include_gitea</code>,
-its <code>docker-compose.yml</code> defines a <code>gitea</code> service (backed by Postgres) and the
-stack ships a <code>scripts/init_gitea.py</code> shim that provisions it. The installer
-detects that service and, instead of emitting dead placeholders:</p>
+<p>When the target stack was generated by <code>soliplex-template</code> with
+<code>include_gitea</code>, its <code>docker-compose.yml</code> defines a <code>gitea</code> service (backed by
+Postgres) and the stack ships a <code>scripts/init_gitea.py</code> shim that provisions
+it. The installer detects that service and, instead of emitting dead
+placeholders:</p>
 <ul>
-<li>wires the room's <code>create_gitea_issue</code> tool to <code>soliplex-admin/soliplex-requests</code>
-  — the service account and repository <code>init_gitea.py</code> creates, and</li>
+<li>wires the room's <code>create_gitea_issue</code> tool to
+  <code>soliplex-admin/soliplex-requests</code> — the service account and repository
+  <code>init_gitea.py</code> creates, and</li>
 <li>leaves <code>.env</code> untouched, since <code>init_gitea.py</code> writes <code>GITEA_HOST</code> /
   <code>GITEA_ACCESS_TOKEN</code> itself.</li>
 </ul>
-<p>The order is then: run the installer → <code>docker compose up -d</code> → <code>uv run
-scripts/init_gitea.py</code> (mints the token, creates the repo, populates <code>.env</code>) →
-<code>docker compose up -d backend</code> to pick up the new <code>.env</code>. Pass <code>--owner</code> /
-<code>--repo</code> to override the defaults, or <code>--no-local-gitea</code> to opt out of detection
-entirely (for an external Gitea).</p>
-<h2 id="manual-wiring">Manual wiring</h2>
-<p>For a non-generated installation, do the same steps by hand.</p>
+<p>The order is then: run the installer → <code>docker compose up -d</code> →
+<code>uv run scripts/init_gitea.py</code> (mints the token, creates the repo, populates
+<code>.env</code>) → <code>docker compose up -d backend</code> to pick up the new <code>.env</code> →
+<a href="#create-the-request-labels">create the request labels</a>. Pass <code>--owner</code> /
+<code>--repo</code> to override the defaults, or <code>--no-local-gitea</code> to opt out of
+detection entirely (for an external Gitea).</p>
+<h2 id="customized-installations">Customized installations</h2>
+<div class="admonition warning">
+<p class="admonition-title">Prefer a <code>soliplex-template</code> stack</p>
+<p>The installer only works on a stack <code>soliplex-template</code> generated: it
+refuses any directory lacking that stack's files (<code>docker-compose.yml</code>,
+<code>backend/environment/installation.yaml</code>, <code>backend/pyproject.toml</code>,
+<code>backend/Dockerfile</code>, <code>.env</code>). Everything else the concierge assumes —
+a room provisioner service, the signing secret, the <code>skills/</code> layout, a
+local Gitea — also comes from that template. If you can, generate the
+stack with <code>soliplex-template</code> and let the installer wire it; wiring by
+hand means owning every step the installer would have checked for you,
+and re-doing them yourself on each upgrade.</p>
+</div>
+<p>On such an installation, do the installer's steps by hand:</p>
 <ol>
-<li><strong>Install the package</strong> into the environment that runs Soliplex (it depends
+<li>
+<p><strong>Install the package</strong> into the environment that runs Soliplex (it depends
    on <code>soliplex</code>). In a containerized stack, add <code>soliplex-concierge</code> to
-   whatever the backend image installs from — <code>backend/requirements.txt</code>, or
-   the <code>uv add</code> block in an older stack's <code>backend/Dockerfile</code> — and rebuild
-   the image. For an environment managed directly:</li>
-</ol>
+   whatever the backend image build installs from — <code>backend/requirements.txt</code>,
+   or the <code>uv add</code> block in an older stack's <code>backend/Dockerfile</code> — and rebuild
+   the image; an entry only in a <code>pyproject.toml</code> the Dockerfile ignores is not
+   enough. For an environment managed directly:</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># a uv-managed project</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uv<span class="w"> </span>add<span class="w"> </span>soliplex-concierge
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># an existing virtual environment</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>soliplex-concierge
 </span></code></pre></div>
 <p>For an enterprise / internal CA, install <code>soliplex-concierge[truststore]</code>
-   instead so the tool verifies TLS against the OS trust store (issue #46).</p>
-<ol>
-<li><strong>Merge the <code>installation.yaml</code> entries</strong> from the bundled
-   <a href="https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/installation-snippet.yaml"><code>installation-snippet.yaml</code></a>.
-   They:</li>
-<li>register the tool-config classes via <code>meta.tool_configs</code> (Soliplex
-     resolves each tool by its dotted <code>tool_name</code>; no core edit is needed),</li>
-<li>add the directories of the two filesystem skills the about-room uses
-     (<code>soliplex-concierge-room</code> and <code>soliplex-docs</code>) to
-     <code>filesystem_skills_paths</code>, and enable both under <code>skill_configs</code>, and</li>
+instead so the tool verifies TLS against the OS trust store (<a href="https://github.com/soliplex/soliplex-concierge/issues/46">issue #46</a>).</p>
+</li>
 <li>
-<p>declare the <code>GITEA_HOST</code> environment variable and <code>GITEA_ACCESS_TOKEN</code>
-     secret the tool reads to call the Gitea REST API (no MCP server or external
-     binary is required).</p>
+<p><strong>Merge the <code>installation.yaml</code> entries</strong> from the bundled
+   <a href="https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/installation-snippet.yaml"><code>installation-snippet.yaml</code></a>.
+   They register the tool-config classes via <code>meta.tool_configs</code> (Soliplex
+   resolves each tool by its dotted <code>tool_name</code>; no core edit is needed), add
+   the directories of the two filesystem skills the about-room uses
+   (<code>soliplex-concierge-room</code> and <code>soliplex-docs</code>) to
+   <code>filesystem_skills_paths</code>, and declare the <code>GITEA_HOST</code> environment
+   variable and <code>GITEA_ACCESS_TOKEN</code> secret the tool reads to call the Gitea
+   REST API (no MCP server or external binary is required).</p>
+<p>The snippet also lists both skills under <code>skill_configs</code>. Merge that part
+<strong>only if</strong> your <code>skill_configs</code> already lists filesystem skills. Until it
+names one, Soliplex loads every filesystem skill it finds; after that, it
+loads only the ones named. So adding the snippet's entries where there
+were none turns off every other filesystem skill, and leaving them out
+where there were some turns off these two.</p>
+</li>
+<li>
+<p><strong>Install the skills.</strong> Unpack the
+   <a href="../../../skills/soliplex-concierge-room/"><code>soliplex-concierge-room</code></a> and
+   <a href="https://soliplex.github.io/soliplex/docs-skill/"><code>soliplex-docs</code></a>
+   release tarballs into the directories you listed in
+   <code>filesystem_skills_paths</code>, then delete <code>scripts/skill_versions.py</code> from
+   each (see <a href="#what-it-changes">What it changes</a>).</p>
 </li>
 <li>
 <p><strong>Copy the about-room</strong> template from
    <a href="https://github.com/soliplex/soliplex-concierge/tree/main/skills/soliplex-concierge-installer/assets/rooms/about_soliplex"><code>rooms/about_soliplex/</code></a>
-   into your installation's <code>rooms/</code> directory, editing the <code>owner</code> / <code>repo</code> on
-   the <code>create_gitea_issue</code> tool to point at your tracking repository. (Either
-   may be a literal value or a Soliplex interpolation string such as
-   <code>env:GITEA_OWNER</code>.)</p>
+   into a directory your installation's <code>room_paths</code> discovers, then edit its
+   <code>room_config.yaml</code>:</p>
+<ul>
+<li>Set <code>id</code> to match the directory name; the template says
+  <code>about_soliplex</code>.</li>
+<li>Set <code>owner</code> / <code>repo</code> on the <code>create_gitea_issue</code> tool to your tracking
+  repository; until you do, it files to the placeholder
+  <code>your-gitea-owner/soliplex-requests</code>. Either may be a literal value or
+  a Soliplex interpolation string such as <code>env:GITEA_OWNER</code>.</li>
+<li><strong>Keep the <code>request_room</code> and <code>check_room_request</code> tools</strong>, even without
+  a room provisioner or <code>URL_SAFE_TOKEN_SECRET</code> (see
+  <a href="#configuring-the-about-room">Configuring the about-room</a>). Each
+  new-room request then makes one failed call (<code>ServiceUnavailable</code> or
+  <code>SigningSecretMissing</code>), and the agent files an issue instead. Deleting
+  the tools is not enough: the room's <code>prompt.txt</code> tells the agent to call
+  <code>request_room</code> first. To create rooms on request, run your own
+  provisioner (see <a href="../../provisioners/">Implementing a provisioner</a>)
+  and point each tool's <code>service_url</code> at it.</li>
+</ul>
 </li>
 <li>
 <p><strong>Set the Gitea connection</strong> — <code>GITEA_HOST</code> and the <code>GITEA_ACCESS_TOKEN</code>
    secret (see the <code>.env</code> lines at the bottom of the snippet), using a token
    with Write access as noted above.</p>
 </li>
+<li>
+<p><strong>Create the request labels</strong>, as below.</p>
+</li>
 </ol>
+<h2 id="create-the-request-labels">Create the request labels</h2>
+<p>Run the admin CLI's <code>init</code> <strong>once per tracking repository</strong>, after the
+repository exists and before anyone approves or denies a request:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>run<span class="w"> </span>scripts/gitea_issues.py<span class="w"> </span>init<span class="w"> </span>--owner<span class="w"> </span>&lt;owner&gt;<span class="w"> </span>--repo<span class="w"> </span>&lt;repo&gt;
+</span></code></pre></div>
+<p>It creates the four request labels (<code>new-room</code>, <code>room-access</code>, <code>approved</code>,
+<code>denied</code>), and is idempotent — re-running reports each as <code>created</code> or
+<code>exists</code>. The about-room creates the two type labels itself when it first
+files a request of that type, but <strong>nothing else creates <code>approved</code> and
+<code>denied</code></strong>: until <code>init</code> has run, <code>gitea_issues.py approve</code> and <code>deny</code> fail
+with a "missing label" error. The connection comes from <code>--host</code> /
+<code>GITEA_HOST</code> and <code>--token</code> / <code>GITEA_ACCESS_TOKEN</code>; see
+<a href="../../admin/#the-gitea_issuespy-cli">Administering requests</a>.</p>
 <h2 id="configuring-the-about-room">Configuring the about-room</h2>
 <p>The <code>request_room</code> and <code>check_room_request</code> tools (see
 <a href="../#new-rooms-on-request">New rooms on request</a>) need:</p>
@@ -1444,11 +1534,13 @@ entirely (for an external Gitea).</p>
   (a <code>soliplex-template</code> stack declares it)</li>
 </ul>
 <p>Whether a user may create rooms is the provisioner's call: it admits admins,
-and users granted WRITE on the reserved room id <code>__provision__</code> (the
-provisioner's docs show how to write that policy).</p>
+and users granted WRITE on the reserved room id <code>__provision__</code>. The
+<code>soliplex-template</code> docs on
+<a href="https://soliplex.github.io/soliplex-template/users/operations/room-provisioning/service/">the provisioner service</a>
+show how to write that policy.</p>
 <p>An about-room installed before these tools existed lacks them: re-run the
-installer with <code>--force</code> to replace the room (which also replaces any edits
-made to it), or add the two tool entries from the bundled
+installer with <a href="#useful-flags"><code>--force</code></a> to replace the room, or add the two
+tool entries from the bundled
 <a href="https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/rooms/about_soliplex/room_config.yaml"><code>room_config.yaml</code></a>
 and the new <code>prompt.txt</code> by hand.</p>
 <p>The about-room answers questions from the bundled <code>soliplex-docs</code> skill, so no

@@ -1544,7 +1544,7 @@ helpers. Each value is a <code>{"color": ..., "description": ...}</code> mapping
 <ul>
 <li><code>httpx_verify()</code> — return an httpx2 <code>verify</code> value honoring the OS trust store
   when the optional <code>truststore</code> package is installed (an
-  <code>ssl.SSLContext</code>), otherwise <code>True</code> (httpx2's certifi default). See issue #46.</li>
+  <code>ssl.SSLContext</code>), otherwise <code>True</code> (httpx2's certifi default). See <a href="https://github.com/soliplex/soliplex-concierge/issues/46">issue #46</a>.</li>
 </ul>
 <h2 id="soliplex_conciergetoolsgitea"><code>soliplex_concierge.tools.gitea</code></h2>
 <p>The room-side tool that files a request as a Gitea issue.</p>
@@ -1600,7 +1600,7 @@ request.</p>
 <li><code>AnonymousUser(ValueError)</code> — no user profile is attached to the run, so the
   request cannot be attributed.</li>
 <li><code>LabelNotApplied(RuntimeError)</code> — the issue was created but its type label was
-  not applied (typically the Gitea account lacks Write access; see issue #59).</li>
+  not applied (typically the Gitea account lacks Write access; see <a href="https://github.com/soliplex/soliplex-concierge/issues/59">issue #59</a>).</li>
 <li><code>IssueNotFiled(ToolFailed)</code> — the room tool filed no issue. <code>error</code> holds the
   cause: an <code>AnonymousUser</code>, or the <code>httpx2</code> error.</li>
 <li><code>IssueFiledWithoutLabel(ToolFailed)</code> — the room tool filed the issue without
