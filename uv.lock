@@ -3507,7 +3507,7 @@ wheels = [
 
 [[package]]
 name = "soliplex-concierge"
-version = "0.17.dev0"
+version = "0.18.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx2" },
