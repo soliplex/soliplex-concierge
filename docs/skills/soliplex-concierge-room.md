@@ -28,10 +28,4 @@ you keep such an allow-list) — see the manual steps in
 
 **Keeping it current.** To update the copy in a stack, re-run the
 installer's `install_concierge.py` with
-[`--force`](../tasks/rooms/setup.md#useful-flags) against the stack, from a
-coding agent (`--room-skill-version` pins a published tag). The copy in a
-stack has no update helper of its own: the published tarball's
-`scripts/skill_versions.py` is
-[stripped on install](../tasks/rooms/setup.md#what-it-changes). Outside a
-stack, that helper can `list`, `diff`, and `upgrade` the skill — see the
-[`soliplex-skills` versions CLI docs](https://soliplex.github.io/soliplex-skills/mechanisms/versions-cli/).
+[`--force`](../tasks/rooms/setup.md#useful-flags).

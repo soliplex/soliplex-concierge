@@ -28,5 +28,4 @@ Their own documentation covers installing and using them:
   and the admin consults it for room, access, and RAG configuration.
 
   To update the copy in a stack, re-run the installer's `install_concierge.py`
-  with [`--force`](../tasks/rooms/setup.md#useful-flags) against the stack,
-  from a coding agent.
+  with [`--force`](../tasks/rooms/setup.md#useful-flags).
