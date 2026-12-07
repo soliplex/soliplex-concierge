@@ -628,8 +628,6 @@
       
         
       
-        
-      
     
     
     
@@ -692,33 +690,6 @@
     
   
   soliplex-concierge-installer
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../skills/soliplex-concierge-room/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  soliplex-concierge-room
 
     
   </span>
@@ -1970,9 +1941,9 @@ individually-testable edits. It depends on <code>ruamel.yaml</code> and <code>so
   template); the shim prepends its own bundled path. Resolves the stack and
   assets, runs <code>apply</code>, and returns a process exit code (<code>0</code> ok, <code>2</code> on
   <code>InstallerError</code>).</li>
-<li><code>apply(stack, assets, room_skill, docs_skill, opts) -&gt; dict[str, str]</code> — make
-  every change idempotently against <code>stack</code>, returning a <code>{target: action}</code>
-  map. <code>room_skill</code> / <code>docs_skill</code> are the resolved skill trees to install (or
+<li><code>apply(stack, assets, docs_skill, opts) -&gt; dict[str, str]</code> — make every
+  change idempotently against <code>stack</code>, returning a <code>{target: action}</code> map.
+  <code>docs_skill</code> is the resolved <code>soliplex-docs</code> skill tree to install (or
   <code>None</code> to skip).</li>
 </ul>
 <p><strong><code>class Options</code></strong> <em>(keyword-only dataclass)</em> — one apply run's resolved
@@ -2003,8 +1974,8 @@ own message:</p>
   <code>pointer_tag</code>, <code>dir_flag</code> (the <code>--…-skill-dir</code> flag named in download-failure
   hints), <code>pointer_manifest</code>. Its <code>published</code> property adapts it to a
   <code>soliplex_skills.install.PublishedSkill</code> for downloading.</li>
-<li><code>ROOM</code>, <code>DOCS</code> — the two <code>PublishedSkill</code> specs installed into a stack
-  (<code>soliplex-concierge-room</code> and <code>soliplex-docs</code>).</li>
+<li><code>DOCS</code> — the <code>PublishedSkill</code> spec for the <code>soliplex-docs</code> skill installed
+  into a stack.</li>
 <li><code>resolve_published_skill(spec, override, version, opts, stack, ctx) -&gt; Path | None</code>
   — locate a skill tree to install: the <code>override</code> local dir, else download the
   published release (via <code>soliplex_skills.install.download_skill</code>, mapping its
@@ -2039,9 +2010,9 @@ just "compute, don't write"; <code>action</code> is <code>ADDED</code> or <code>
 <li><code>merge_installation(text, *, confirm_skill_allow_list=False) -&gt;
   (new_text, {target: action})</code> — surgically merge the <code>installation.yaml</code>
   entries: the three <code>meta.tool_configs</code> classes, <code>environment</code>, <code>secrets</code>,
-  and the two filesystem <code>skill_configs</code> (<code>room_paths</code> is wired by
-  <code>install_room</code>). The <code>skill_configs</code> targets come back <code>COVERED</code> on a
-  permissive stack; on one with an explicit allow-list they are added only
+  and the <code>soliplex-docs</code> filesystem <code>skill_configs</code> entry (<code>room_paths</code> is
+  wired by <code>install_room</code>). The <code>skill_configs</code> target comes back <code>COVERED</code> on
+  a permissive stack; on one with an explicit allow-list it is added only
   when <code>confirm_skill_allow_list</code> is true, and otherwise it raises
   <code>SkillAllowListActive</code>.</li>
 <li><code>update_env(text, host, token)</code> — add the <code>GITEA_HOST</code> / <code>GITEA_ACCESS_TOKEN</code>
@@ -2056,8 +2027,7 @@ just "compute, don't write"; <code>action</code> is <code>ADDED</code> or <code>
   stack and defang it (via <code>soliplex_skills.install.defang_skill</code>).</li>
 <li><code>install_gitea_script(stack, opts)</code> — write the admin <code>gitea_issues.py</code> CLI.</li>
 </ul>
-<p><strong>Constants</strong> — <code>ADDED</code> / <code>UNCHANGED</code> (action strings); <code>SKILL_NAME</code> and
-<code>STACK_MARKERS</code>; the wiring constants <code>DIST</code>, <code>TOOL_CONFIG</code>, <code>GITEA_TOOL</code>,
+<p><strong>Constants</strong> — <code>ADDED</code> / <code>UNCHANGED</code> (action strings); <code>STACK_MARKERS</code>; the wiring constants <code>DIST</code>, <code>TOOL_CONFIG</code>, <code>GITEA_TOOL</code>,
 <code>GITEA_HOST</code>, <code>GITEA_TOKEN_SECRET</code>, <code>ASSET_ROOM</code>; <code>DEFAULT_GITEA_HOST</code> /
 <code>DEFAULT_GITEA_TOKEN</code>; <code>LOCAL_GITEA_OWNER</code> / <code>LOCAL_GITEA_REPO</code> (the service
 account and repo <code>soliplex-template</code>'s <code>init_gitea.py</code> provisions, defaulted into
