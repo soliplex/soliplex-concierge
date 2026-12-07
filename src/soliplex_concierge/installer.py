@@ -11,11 +11,12 @@ same seven idempotent changes a human would otherwise make by hand:
    without that file, to the 'backend/Dockerfile' 'uv add' block (that
    Dockerfile does 'uv init --bare' and ignores the pyproject deps, so both
    are needed),
-3. merge six entries into 'backend/environment/installation.yaml'
+3. merge seven entries into 'backend/environment/installation.yaml'
    (meta.tool_configs -- the 'create_gitea_issue', 'request_room' and
-   'check_room_request' tool configs -- environment, secrets, two
-   skill_configs -- 'soliplex-concierge-room' and 'soliplex-docs' -- and
-   room_paths),
+   'check_room_request' tool configs -- meta.run_input_fixups --
+   'soliplex_a2ui.apply_user_action', which turns a submitted request form
+   into a message -- environment, secrets, two skill_configs --
+   'soliplex-concierge-room' and 'soliplex-docs' -- and room_paths),
 4. copy the 'about_soliplex' room template into 'rooms/<room_id>/' (renaming
    it -- directory, 'id:' and the room_paths entry -- to '<room_id>'),
 5. download + copy the 'soliplex-concierge-room' and 'soliplex-docs'
@@ -66,6 +67,8 @@ PROVISIONER_TOOL_CONFIGS = {
         "soliplex_concierge.config.CheckRoomRequestToolConfig"
     ),
 }
+# Turns a submitted A2UI form into a message for the about-room's agent.
+RUN_INPUT_FIXUP = "soliplex_a2ui.apply_user_action"
 GITEA_TOOL = "soliplex_concierge.tools.gitea.create_gitea_issue"
 GITEA_HOST = "GITEA_HOST"
 GITEA_TOKEN_SECRET = "GITEA_ACCESS_TOKEN"
@@ -543,6 +546,15 @@ def merge_installation(
             text, results[f"installation: meta.tool_configs ({tool})"] = (
                 installation.add_meta_tool_config(text, class_path)
             )
+        text, results["installation: meta.run_input_fixups"] = (
+            installation.add_nested_list_entry(
+                text,
+                parent="meta",
+                section="run_input_fixups",
+                item=f'- func: "{RUN_INPUT_FIXUP}"',
+                probe=installation.LITERAL_RE(RUN_INPUT_FIXUP),
+            )
+        )
         text, results["installation: environment"] = (
             installation.add_environment(text, GITEA_HOST)
         )

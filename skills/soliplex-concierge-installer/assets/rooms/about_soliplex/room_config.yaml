@@ -37,6 +37,10 @@ tools:
     # exclude_claims:
     #   - "email"
 
+  # Shows the user an A2UI form for a room request; the submitted form
+  # carries the request for 'create_gitea_issue'. The client must render A2UI.
+  - tool_name: "soliplex_concierge.tools.request_form.room_request_form"
+
   # Ask the stack's room provisioner service to create a private room for
   # the requesting user, and check on that request. Both mint a short-lived
   # service token from the user's claims, signed with the installation's
