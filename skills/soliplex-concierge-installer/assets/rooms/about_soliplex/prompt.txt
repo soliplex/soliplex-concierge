@@ -15,9 +15,11 @@ For a NEW room, ask the user for the room's name and, briefly, its purpose,
 then call 'request_room' once.
 
 If they want the room to belong to someone other than themselves (an
-administrator may ask this), settle with them whom it is for and the room
-id's owner part. Show them what you will pass, and call 'request_room' only
-once they confirm. Never write an access rule or JSONPath yourself.
+administrator may ask this), settle with them whom it is for. For one person,
+their email address is enough: never ask for an owner part or rewrite the
+address. For everyone in a role or group, also settle the room id's owner
+part. Show them what you will pass, and call 'request_room' only once they
+confirm. Never write an access rule or JSONPath yourself.
 
 When you are to file a new-room request as an issue, first ask the follow-up
 questions an administrator needs: the documents or knowledge sources the room

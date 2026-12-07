@@ -22,9 +22,9 @@ to an operator comes from the deployment's adapters, in its own words.
 (`plan_room`, `admit_room`, `create_room`), which is how a service answers a
 request before the room exists.
 
-- **Planning** works out the room's owner and id, changing nothing.
+- **Planning** works out the room's owner and ID, changing nothing.
 - **Admission** checks that the backend admits the provisioner, then, holding
-  the store, refuses a room whose id anything uses already and files the
+  the store, refuses a room whose ID anything uses already and files the
   tracking issue.
 - **Creation**, holding the store again, checks again, then writes the room's
   files, creates its uploads area, registers its database, makes it private to
@@ -72,34 +72,47 @@ They share these conventions:
 
 ### The owner and the requester
 
-A `RoomRequest` keeps who asked (`requester_claims`) apart from whom the room
-belongs to (`owner`, a `room_ids.RoomOwner`). The owner pairs the room id's
-owner part with its access rule, a soliplex ACL JSONPath over a user's claims:
+The person who asks for a room (the requester) need not be the user or
+group of users to whom it belongs (the owner).
 
-- by default, `plan_room` derives the requester's own owner from one of their
-  claims (`Provisioner.owner_claim`), with a rule matching that claim's raw
-  value
-- given `owner=provisioner.scheme.named_owner(...)`, it makes someone else
-  the owner, for instance everyone a predicate recognizes; whether the
-  requester may do that is for the caller to decide
+- **By default, the requester owns the room.** `plan_room` takes the owner
+  part from one of their claims (`Provisioner.owner_claim`), and the access
+  rule matches that claim's value.
+- **The caller may name another owner**: a person, or the group identified
+  by a predicate, via `owner=provisioner.scheme.named_owner(...)`.
 
-Either way, the owner part follows the provisioner's `scheme`, a
-`room_ids.RoomIdScheme`: flattened when its `flatten_owner` is set (a
-claimed owner only), lowercased unless its `lowercase_owner` is false, with
-any separator replaced and any trailing `.`, `_` or `-` stripped. Both
-parts of an id start and end with a letter or digit, and a separator holds
-neither, so a room id splits into owner and slug one way only; a requested
-slug containing the separator is refused instead.
+### Room ID scheme
 
-To work out a room's id without planning a request, use
-`provisioner.scheme.make_room_id(owner, slug)`, and
-`provisioner.scheme.parse_room_id(room_id)` to split one.
+The provisioner's `scheme` (a `room_ids.RoomIdScheme`) shapes the owner part:
+of the room ID:
+- lowercasing the owner part (unless `lowercase_owner` is false),
+- replacing any separator in it
+- stripping any trailing `.`, `_` or `-`.
+For named owners, it converts any `@` into `_`.
+For owners derived from the requester's claims, it converts `@` into `_`
+when the provisioner's room ID scheme has `flatten_owner==True`.
 
-Build a named owner's rule with `access_rules`, never by hand:
-`claim_rule(claim, value)` for one person, or `predicate_rule(name)` for a
-predicate the installation registers under `meta.jsonpath_functions`. A
-service built with `service.create_app` does this itself, from the request's
-`owner`, and refuses a predicate your `Authz.predicates()` does not list.
+Both parts of a room ID begin and end with a letter or digit.
+
+The room ID separator cannot contain letters or digits, which means that
+a room ID can be split into its owner and slug parts cleanly.
+
+A slug may not containe the separator.
+
+### Constructing / parsing room IDs
+
+Use `provisioner.scheme.make_room_id(owner, slug)` to work out a room's
+ID without planning a request.
+
+Use `provisioner.scheme.parse_room_id(room_id)` to split a room ID into its
+`(owner, slug)` parts.
+
+Build a named owner's rule with `provisioner.access_rules`, never by hand:
+- Use `access_rules.claim_rule(claim, value)` for one person
+- Use `access_rules.predicate_rule(name)` for a predicate.
+
+A service built with `service.create_app` does this itself, using the request's
+`owner`:  it refuses unknown predicates.
 
 For example, with a `provisioner` built as in [The toolkit](#the-toolkit)
 and its defaults, a user asking for a room for themselves gives it a title;
@@ -120,9 +133,9 @@ request.owner         # RoomOwner(owner='alice.smith',
 The access rule matches the raw claim value, `Alice.Smith`, so the
 lowercasing never costs Alice her room.
 
-An admin creating a room for a group names its owner, identified by a
-predicate the installation registers (here `is_foreman`); the owner part is
-normalized the same way, and the admin stays the requester:
+To create a room for a group, the admin names the predicate which defines
+the group (`is_foreman`). The room ID owner part is
+normalized the same way, and the admin is recorded as the requester:
 
 ```python
 foremen = provisioner.scheme.named_owner(
@@ -217,7 +230,7 @@ provisioner = provision.Provisioner(
     authz=authz,
     backend=backend,
     tracker=tracker,  # or None
-    # scheme=room_ids.RoomIdScheme(separator=":"),  # to change id rules
+    # scheme=room_ids.RoomIdScheme(separator=":"),  # to change ID rules
 )
 provisioned = provision.provision_room(
     requester_claims, name="Q3 Plans", provisioner=provisioner
