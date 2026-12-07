@@ -27,17 +27,11 @@ you keep such an allow-list) — see the manual steps in
 [Setup](../tasks/rooms/setup.md).
 
 **Keeping it current.** To update the copy in a stack, re-run the
-installer's `install_concierge.py` with `--force` against the stack, from a
-coding agent (`--room-skill-version` pins a published tag). `--force` also
-replaces the about-room itself, so save any edits to it first (see
-[Setup](../tasks/rooms/setup.md#useful-flags)).
-
-The installed copy has no update helper of its own. This skill runs inside the
-room's agent, and room users must never reach machinery that rewrites files
-and calls out to GitHub/PyPI, so the
-[installer](soliplex-concierge-installer.md) **strips the published tarball's
-`scripts/skill_versions.py`** from the copy it drops into a stack. If you
-unpack the tarball into an installation by hand, delete that file yourself.
-(In a copy kept outside any stack, the helper can `list`, `diff`, and
-`upgrade` the skill against the published builds — see the
-[`soliplex-skills` versions CLI docs](https://soliplex.github.io/soliplex-skills/mechanisms/versions-cli/).)
+installer's `install_concierge.py` with
+[`--force`](../tasks/rooms/setup.md#useful-flags) against the stack, from a
+coding agent (`--room-skill-version` pins a published tag). The copy in a
+stack has no update helper of its own: the published tarball's
+`scripts/skill_versions.py` is
+[stripped on install](../tasks/rooms/setup.md#what-it-changes). Outside a
+stack, that helper can `list`, `diff`, and `upgrade` the skill — see the
+[`soliplex-skills` versions CLI docs](https://soliplex.github.io/soliplex-skills/mechanisms/versions-cli/).

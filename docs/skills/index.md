@@ -27,10 +27,6 @@ Their own documentation covers installing and using them:
   about-room so the concierge can answer "how do I …" questions about Soliplex,
   and the admin consults it for room, access, and RAG configuration.
 
-  Like the installed copy of the `soliplex-concierge-room` skill, the installer
-  strips the `skill_versions.py` helper from the copy of the `soliplex-docs`
-  skill it installs.  To update an installed copy, re-run the
-  installer's `install_concierge.py` (with `--force`) against the stack
-  from a coding agent. `--force` also replaces the about-room, so save any
-  edits to it first (see
-  [Setup](../tasks/rooms/setup.md#useful-flags)).
+  To update the copy in a stack, re-run the installer's `install_concierge.py`
+  with [`--force`](../tasks/rooms/setup.md#useful-flags) against the stack,
+  from a coding agent.

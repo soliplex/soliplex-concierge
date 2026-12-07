@@ -47,11 +47,9 @@ the outcome with a **decision** label:
 | `approved` | decision | Room request approved |
 | `denied` | decision | Room request denied |
 
-Run `init` **once per tracking repository** to create them (idempotent —
-re-running reports each as `created` or `exists`). The concierge creates the
-two issue-type labels itself when it files a request, but nothing else
-creates `approved` and `denied`: until `init` has run, `approve` and `deny`
-fail with a "missing label" error.
+Run `init` **once per tracking repository** to create them, before approving
+or denying any request (see
+[Create the request labels](../rooms/setup.md#create-the-request-labels)):
 
 ```sh
 uv run scripts/gitea_issues.py init --owner <owner> --repo <repo>

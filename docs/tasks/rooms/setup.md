@@ -64,15 +64,13 @@ It applies these idempotent edits to the stack:
   (`about_<compose-project-name>` by default; override with `--room-id`).
 - Downloads and installs the `soliplex-concierge-room` and `soliplex-docs`
   filesystem skills into `backend/environment/skills/`, stripping their
-  `scripts/skill_versions.py` helper (room users must not reach it).
+  `scripts/skill_versions.py` helper: it rewrites files and calls out to
+  GitHub / PyPI, which room users must never reach.
 - Appends the `GITEA_HOST` / `GITEA_ACCESS_TOKEN` placeholders to `.env` —
   unless the stack ships a **local Gitea service** (see below), in which case
   `.env` is left for that service's own `scripts/init_gitea.py` to populate.
 - Writes the admin `scripts/gitea_issues.py` CLI (see
   [Admin](../admin/index.md)).
-
-It does **not** create the request labels on the tracking repository; see
-[Create the request labels](#create-the-request-labels).
 
 ### Useful flags
 
@@ -176,19 +174,12 @@ Check each of these when wiring the concierge into an installation
   wherever the backend runs. In a container, that means whatever the image
   build installs from; an entry only in a `pyproject.toml` the Dockerfile
   ignores is not enough.
-- **Copying the skills by hand keeps their version helper.** The published
-  skill tarballs contain `scripts/skill_versions.py`, which rewrites files and
-  calls out to GitHub and PyPI. The installer strips it from the copies it
-  installs, so room users cannot reach it; when you unpack a tarball
-  yourself, delete `scripts/skill_versions.py` from it.
 - **The room id lives in two places.** The template's `room_config.yaml`
   says `id: "about_soliplex"`. If you copy it under another directory name,
   change `id` to match, and add the room's directory to `room_paths` if your
   installation does not already discover it.
 - **Placeholders stay placeholders.** The template's tool entry files to
   `your-gitea-owner/soliplex-requests` until you edit `owner` / `repo`.
-- **Nothing creates the decision labels.** See
-  [Create the request labels](#create-the-request-labels).
 
 ### Manual wiring
 
@@ -230,7 +221,7 @@ With those in mind, do the installer's steps by hand.
    [`soliplex-docs`](https://soliplex.github.io/soliplex/docs-skill/)
    release tarballs into the directories you listed in
    `filesystem_skills_paths`, then delete `scripts/skill_versions.py` from
-   each.
+   each (see [What it changes](#what-it-changes)).
 
 4. **Copy the about-room** template from
    [`rooms/about_soliplex/`](https://github.com/soliplex/soliplex-concierge/tree/main/skills/soliplex-concierge-installer/assets/rooms/about_soliplex)
@@ -282,9 +273,8 @@ and users granted WRITE on the reserved room id `__provision__`. The
 show how to write that policy.
 
 An about-room installed before these tools existed lacks them: re-run the
-installer with `--force` to replace the room (which also replaces any edits
-made to it — see `--force` under [Useful flags](#useful-flags)), or add the
-two tool entries from the bundled
+installer with [`--force`](#useful-flags) to replace the room, or add the two
+tool entries from the bundled
 [`room_config.yaml`](https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/rooms/about_soliplex/room_config.yaml)
 and the new `prompt.txt` by hand.
 

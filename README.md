@@ -42,8 +42,7 @@ than running the wiring script yourself:
    `docker compose build backend && docker compose up -d`.
 4. **Create the request labels** once on the tracking repo —
    `uv run scripts/gitea_issues.py init --owner <owner> --repo <repo>` from the
-   stack directory. Nothing else creates the `approved` / `denied` labels, and
-   approving or denying a request fails without them (see
+   stack directory (see
    [Create the request labels](docs/tasks/rooms/setup.md#create-the-request-labels)).
 
 The Gitea token's account must have **Write** access to the tracking repo, not
