@@ -33,7 +33,7 @@ Provide the Gitea connection via flags or the environment:
 
 For an enterprise / internal CA, add `--with truststore` to the `uv run`
 invocation so the script verifies against the OS trust store — e.g.
-`uv run --with truststore scripts/gitea_issues.py list …` (issue #46).
+`uv run --with truststore scripts/gitea_issues.py list …` ([issue #46]).
 
 ## Labels
 
@@ -47,8 +47,9 @@ the outcome with a **decision** label:
 | `approved` | decision | Room request approved |
 | `denied` | decision | Room request denied |
 
-Run `init` **once per tracking repository** to create them (idempotent —
-re-running reports each as `created` or `exists`):
+Run `init` **once per tracking repository** to create them, before approving
+or denying any request (see
+[Create the request labels](../rooms/setup.md#create-the-request-labels)):
 
 ```sh
 uv run scripts/gitea_issues.py init --owner <owner> --repo <repo>
@@ -119,3 +120,5 @@ apply the `approved` / `denied` decision label — see
 
 Only close once the operation is actually complete. Never close a request you
 could not fulfil — comment what is blocking it and leave it open.
+
+[issue #46]: https://github.com/soliplex/soliplex-concierge/issues/46

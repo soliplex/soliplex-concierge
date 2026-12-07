@@ -45,9 +45,10 @@ The body is a `RoomRequest`:
 room's id is `<owner><separator><slug>`, the separator being the
 deployment's (by default `--`, as in `alice--q3-plans`). The owner part
 derives from one of the requester's claims: lowercased by default, with any
-separator in it replaced and any trailing `.`, `_` or `-` stripped. The slug derives from the request's `name`, unless
-the request asks for a specific `slug`; one that does not fit (including one
-containing the separator) is a `400`, and the caller may retry with another.
+separator in it replaced and any trailing `.`, `_` or `-` stripped. The slug
+derives from the request's `name`, unless the request asks for a specific
+`slug`; one that does not fit (including one containing the separator) is a
+`400`, and the caller may retry with another.
 
 An admin may make someone other than themselves the room's owner with the
 optional `owner`, a `RoomOwner`. `owner.owner` is the room id's owner part,
@@ -83,7 +84,7 @@ requester is still the one who asked, and may see the request.
 | `403` | `Error` | The requester is not admitted, or names an owner without being an admin |
 | `409` | `Refusal`: `detail`, `room_id` | The room exists, a request for it is in flight, or resources named for it exist already |
 | `409` | `Error` | The deployment's own check finds the room's name conflicts with something it knows of |
-| `422` | | The body is not a `RoomRequest` (including an `owner` in neither form, or both) |
+| `422` | FastAPI validation error: `detail`, a list of `{type, loc, msg, ...}` | The body is not a `RoomRequest` (including an `owner` in neither form, or both) |
 | `429` | `Error` | The deployment's own check refuses the request as one too many (a rate limit, or a quota of rooms); a `Retry-After` header, when present, says when to ask again |
 | `503` | `Error` | The provisioner is busy with other rooms; a `Retry-After` header says when to ask again |
 
