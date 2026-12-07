@@ -62,10 +62,6 @@ holding the user's claims, signed with the installation's
 
 Every request the provisioner does not take is filed as an issue:
 
-<!-- pyml disable ul-indent -->
-<!-- Python-Markdown (Zensical) nests a list under a numbered item only at 4
-     spaces; pymarkdown's MD007 wants 3 there. Keep 4 so the page renders. -->
-
 1. **The user asks** for a new room or for access to a private one.
 
 2. **The room agent gathers the details** with follow-up questions:
@@ -97,8 +93,6 @@ Every request the provisioner does not take is filed as an issue:
    submission. If it does or may, the agent sends the user to an administrator
    and does not file again. The agent never claims to have filed an issue it
    did not create.
-
-<!-- pyml enable ul-indent -->
 
 ## Things to know
 

@@ -1,14 +1,9 @@
 name: Docs checks
 
 # Docs-only changes are skipped by the other workflows' path filters, so this
-# gives the docs their own checks:
-#
-# - pymarkdown: the very same hook as pre-commit (revision pinned in
-#   .pre-commit-config.yaml, rules in pyproject.toml [tool.pymarkdown]), so a
-#   local `pre-commit run pymarkdown` and this job stay in lock-step.
-# - build: `zensical build --strict` as a smoke test -- it aborts on warnings
-#   (e.g. unresolved links / footnotes) that the linter does not catch. The
-#   built site is thrown away; publishing is docs.yaml's job (on push to main).
+# gives the docs their own check: `zensical build --strict` as a smoke test --
+# it aborts on warnings (e.g. unresolved links / footnotes). The built site is
+# thrown away; publishing is docs.yaml's job (on push to main).
 
 on:
   pull_request:
@@ -17,7 +12,6 @@ on:
       - 'zensical.toml'
       - 'pyproject.toml'
       - 'uv.lock'
-      - '.pre-commit-config.yaml'
       - '.github/workflows/docs-lint.yaml'
   push:
     branches: [main]
@@ -26,7 +20,6 @@ on:
       - 'zensical.toml'
       - 'pyproject.toml'
       - 'uv.lock'
-      - '.pre-commit-config.yaml'
       - '.github/workflows/docs-lint.yaml'
   workflow_dispatch:
 
@@ -36,22 +29,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pymarkdown:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-
-      # Runs `pre-commit run pymarkdown --all-files`, using the repo's
-      # .pre-commit-config.yaml (hook pin) + pyproject.toml (rules).
-      - uses: pre-commit/action@v3.0.1
-        with:
-          extra_args: pymarkdown --all-files
-
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10

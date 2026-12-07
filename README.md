@@ -94,4 +94,4 @@ uv run zensical build --strict
 ```
 
 Optionally, `uv run --with pre-commit pre-commit install` runs the CI checks
-(ruff, pymarkdown, gitleaks, skill validation, …) before each commit.
+(ruff, gitleaks, skill validation, …) before each commit.
