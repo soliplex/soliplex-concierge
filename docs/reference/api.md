@@ -171,8 +171,9 @@ room_id, issue_url)` when the service is creating the room, and
 `owner_claim` and `owner_value` (with an optional `owner`, which the
 service otherwise derives from the value), or `owner_predicate` with
 `owner`, name a room owner other than the user; a service refusing that
-(the user is not an admin) returns `status="owner_not_permitted"`. The body carries only
-the fields given, so services that predate them never see them.
+(the user is not an admin) returns `status="owner_not_permitted"`. The body
+carries only the fields given, so services that predate them never see
+them.
 When the service does not answer within `request_timeout`, it asks once
 more; a `409` naming the room (`"room_id"`) then returns
 `RoomRequestAccepted(status="already_requested", room_id)`.
