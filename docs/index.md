@@ -21,5 +21,5 @@ The documentation is organized around three task areas:
   and checks it against the
   [Provisioner REST API](reference/provisioner-rest-api.md).
 
-The extension is delivered as three [Agent Skills](https://agentskills.io); see
+The extension is delivered as two [Agent Skills](https://agentskills.io); see
 [Skills](skills/index.md) for where to find each one and how to install it.

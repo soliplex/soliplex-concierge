@@ -1,14 +1,12 @@
 # Skills
 
-The concierge is delivered as three [Agent Skills](https://agentskills.io),
-each published as a release artifact and installed either into a coding agent or
-into a Soliplex room. Each page below covers what the skill is for, where to find
-it, and where and how to install it:
+The concierge is delivered as two [Agent Skills](https://agentskills.io),
+each published as a release artifact and installed into a coding agent. Each
+page below covers what the skill is for, where to find it, and how to install
+it:
 
 - **[`soliplex-concierge-installer`](soliplex-concierge-installer.md)** — wires
   the extension into a stack; runs in a coding agent.
-- **[`soliplex-concierge-room`](soliplex-concierge-room.md)** — the in-room
-  request formatter; installed into a room's configuration.
 - **[`soliplex-concierge-admin`](soliplex-concierge-admin.md)** — resolves the
   filed requests; runs in a coding agent.
 

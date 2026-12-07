@@ -1,8 +1,7 @@
 # Setting up the concierge
 
 Adding the concierge to an installation means creating the about-room,
-wiring in the `soliplex-concierge-room` and `soliplex-docs` skills,
-registering the `create_gitea_issue`, `request_room` and `check_room_request`
+wiring in the `soliplex-docs` skill, registering the `create_gitea_issue`, `request_room` and `check_room_request`
 tools, and declaring the Gitea connection. This page covers:
 
 - [installing it with the `soliplex-concierge-installer` skill](#the-installer-skill-recommended),
@@ -58,14 +57,14 @@ It applies these idempotent edits to the stack:
   `meta.tool_configs` (the three tool-config classes),
   `meta.run_input_fixups` (`soliplex_a2ui.apply_user_action`),
   `environment`, `secrets`, and `room_paths`. On a stack with an explicit
-  filesystem `skill_configs` allow-list, it also adds the two skills there,
-  but only with `--confirm-skill-allow-list`; otherwise it stops with an
+  filesystem `skill_configs` allow-list, it also adds the `soliplex-docs`
+  skill there, but only with `--confirm-skill-allow-list`; otherwise it stops with an
   error.
 - Copies the about-room into `backend/environment/rooms/<room-id>/`
   (`about_<compose-project-name>` by default; override with `--room-id`).
-- Downloads and installs the `soliplex-concierge-room` and `soliplex-docs`
-  filesystem skills into `backend/environment/skills/`, stripping their
-  `scripts/skill_versions.py` helper: it rewrites files and calls out to
+- Downloads and installs the `soliplex-docs` filesystem skill into
+  `backend/environment/skills/`, stripping its `scripts/skill_versions.py`
+  helper: it rewrites files and calls out to
   GitHub / PyPI, which room users must never reach.
 - Appends the `GITEA_HOST` / `GITEA_ACCESS_TOKEN` placeholders to `.env` —
   unless the stack ships a **local Gitea service** (see below), in which case
@@ -86,17 +85,16 @@ It applies these idempotent edits to the stack:
   so the tool verifies TLS against the OS trust store rather than `certifi`'s
   bundle; use when the Gitea host's certificate chains to an enterprise /
   internal CA ([issue #46]).
-- `--room-skill-dir` / `--docs-skill-dir` (or `--room-skill-version` /
-  `--docs-skill-version`) — install the skills from a local copy or a pinned
-  tag instead of downloading the latest.
+- `--docs-skill-dir` (or `--docs-skill-version`) — install the docs skill
+  from a local copy or a pinned tag instead of downloading the latest.
 - `--force` — overwrite an existing room/skill. This replaces the whole room
   directory, so any edits to its `room_config.yaml` (the Gitea `owner` /
   `repo`, `exclude_claims`, a RAG `skill_configs` block, tool settings) and
   `prompt.txt` are lost: copy them aside first and re-apply them afterwards.
 
 Afterwards, set the real Gitea values in `.env` and rebuild:
-`docker compose build backend && docker compose up -d`. Confirm both skills are
-present under `backend/environment/skills/` and that
+`docker compose build backend && docker compose up -d`. Confirm the
+`soliplex-docs` skill is present under `backend/environment/skills/` and that
 `uv run scripts/gitea_issues.py --help` works, then
 [create the request labels](#create-the-request-labels).
 
@@ -162,26 +160,24 @@ On such an installation, do the installer's steps by hand:
    - register `soliplex_a2ui.apply_user_action` via `meta.run_input_fixups`,
      which turns a submitted request form into a message for the room's
      agent;
-   - add the directories of the two filesystem skills the about-room uses
-     (`soliplex-concierge-room` and `soliplex-docs`) to
-     `filesystem_skills_paths`, and enable both under `skill_configs`;
+   - add the directory of the `soliplex-docs` filesystem skill, which the
+     about-room uses, to `filesystem_skills_paths`;
    - declare the `GITEA_HOST` environment variable and `GITEA_ACCESS_TOKEN`
      secret the tool reads to call the Gitea REST API (no MCP server or
      external binary is required).
 
-    The snippet also lists both skills under `skill_configs`. Merge that part
+    The snippet also lists the skill under `skill_configs`. Merge that part
     **only if** your `skill_configs` already lists filesystem skills. Until it
     names one, Soliplex loads every filesystem skill it finds; after that, it
-    loads only the ones named. So adding the snippet's entries where there
-    were none turns off every other filesystem skill, and leaving them out
-    where there were some turns off these two.
+    loads only the ones named. So adding the snippet's entry where there
+    were none turns off every other filesystem skill, and leaving it out
+    where there were some turns off this one.
 
-3. **Install the skills.** Unpack the
-   [`soliplex-concierge-room`](../../skills/soliplex-concierge-room.md) and
+3. **Install the skill.** Unpack the
    [`soliplex-docs`](https://soliplex.github.io/soliplex/docs-skill/)
-   release tarballs into the directories you listed in
-   `filesystem_skills_paths`, then delete `scripts/skill_versions.py` from
-   each (see [What it changes](#what-it-changes)).
+   release tarball into the directory you listed in
+   `filesystem_skills_paths`, then delete its `scripts/skill_versions.py`
+   (see [What it changes](#what-it-changes)).
 
 4. **Copy the about-room** template from
    [`rooms/about_soliplex/`](https://github.com/soliplex/soliplex-concierge/tree/main/skills/soliplex-concierge-installer/assets/rooms/about_soliplex)

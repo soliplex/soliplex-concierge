@@ -13,11 +13,9 @@ repository for an administrator to resolve.
 - The [Python library](src/soliplex_concierge) backs both the in-room
   issue-filing tool and the admin scripts that resolve filed requests (see the
   [API reference](docs/reference/api.md)).
-- Three [Agent Skills](https://agentskills.io) under [`skills/`](skills/):
+- Two [Agent Skills](https://agentskills.io) under [`skills/`](skills/):
 
   - `soliplex-concierge-installer` — wire the extension into a stack
-  - `soliplex-concierge-room` — the in-room request formatter, installed into
-    the about-room
   - `soliplex-concierge-admin` — triage and resolve the filed requests
 
   See [Skills](docs/skills/index.md) for where to find each one and how to

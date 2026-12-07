@@ -11,16 +11,15 @@ same seven idempotent changes a human would otherwise make by hand:
    without that file, to the 'backend/Dockerfile' 'uv add' block (that
    Dockerfile does 'uv init --bare' and ignores the pyproject deps, so both
    are needed),
-3. merge seven entries into 'backend/environment/installation.yaml'
+3. merge six entries into 'backend/environment/installation.yaml'
    (meta.tool_configs -- the 'create_gitea_issue', 'request_room' and
    'check_room_request' tool configs -- meta.run_input_fixups --
    'soliplex_a2ui.apply_user_action', which turns a submitted request form
-   into a message -- environment, secrets, two skill_configs --
-   'soliplex-concierge-room' and 'soliplex-docs' -- and room_paths),
+   into a message -- environment, secrets, the 'soliplex-docs'
+   skill_configs entry, and room_paths),
 4. copy the 'about_soliplex' room template into 'rooms/<room_id>/' (renaming
    it -- directory, 'id:' and the room_paths entry -- to '<room_id>'),
-5. download + copy the 'soliplex-concierge-room' and 'soliplex-docs'
-   filesystem skills under 'skills/',
+5. download + copy the 'soliplex-docs' filesystem skill under 'skills/',
 6. add GITEA_HOST / GITEA_ACCESS_TOKEN placeholders to '.env', and
 7. write the admin 'gitea_issues.py' CLI (a thin shim over
    'soliplex_concierge.gitea_admin') into '<stack>/scripts/'.
@@ -76,10 +75,10 @@ ASSET_ROOM = "about_soliplex"
 # The installed room config's first line, naming the installer that wrote it.
 STAMP = "Installed by soliplex-concierge-installer {version}"
 
-# Neither filesystem skill installed into the stack is bundled here; each is
-# its own published GitHub-release artifact, downloaded by default from its
-# 'latest' pointer (whose 'latest.json' names the immutable build + sha256) or
-# an explicit '--<x>-skill-version' tag. '--<x>-skill-dir' installs a local
+# The filesystem skill installed into the stack is not bundled here; it is a
+# published GitHub-release artifact, downloaded by default from its 'latest'
+# pointer (whose 'latest.json' names the immutable build + sha256) or an
+# explicit '--docs-skill-version' tag. '--docs-skill-dir' installs a local
 # copy instead. The download/extract/verify and defang machinery now lives in
 # the shared 'soliplex-skills' library (soliplex-skills#28); see
 # resolve_published_skill and install_skill below.
@@ -116,14 +115,6 @@ class PublishedSkill:
         )
 
 
-ROOM = PublishedSkill(
-    name="soliplex-concierge-room",
-    owner="soliplex",
-    repo="soliplex-concierge",
-    asset_tarball="soliplex-concierge-room-skill.tar.gz",
-    pointer_tag="room-skill-latest",
-    dir_flag="--room-skill-dir",
-)
 DOCS = PublishedSkill(
     name="soliplex-docs",
     owner="soliplex",
@@ -132,9 +123,6 @@ DOCS = PublishedSkill(
     pointer_tag="docs-latest",
     dir_flag="--docs-skill-dir",
 )
-
-# The concierge's own room skill name, used throughout the installation wiring.
-SKILL_NAME = ROOM.name
 
 DEFAULT_GITEA_HOST = "https://gitea.example.com"
 DEFAULT_GITEA_TOKEN = "replace-me"
@@ -240,8 +228,8 @@ class SkillAllowListActive(InstallerError):
         listed = ", ".join(entries) or "(none)"
         super().__init__(
             f"installation.yaml has an explicit '{kind}' skill_configs "
-            f"allow_list ({listed}); re-run with --confirm-skill-allow_list "
-            "to add the soliplex-concierge skills to it"
+            f"allow-list ({listed}); re-run with --confirm-skill-allow-list "
+            "to add the 'soliplex-docs' skill to it"
         )
 
 
@@ -564,14 +552,6 @@ def merge_installation(
         text, results["installation: skill_configs"] = (
             installation.add_skill_config(
                 text,
-                SKILL_NAME,
-                kind="filesystem",
-                confirm=confirm_skill_allow_list,
-            )
-        )
-        text, results["installation: skill_configs (docs)"] = (
-            installation.add_skill_config(
-                text,
                 DOCS.name,
                 kind="filesystem",
                 confirm=confirm_skill_allow_list,
@@ -729,7 +709,6 @@ def _write_if(
 def apply(
     stack: pathlib.Path,
     assets: pathlib.Path,
-    room_skill: pathlib.Path | None,
     docs_skill: pathlib.Path | None,
     opts: Options,
 ) -> dict[str, str]:
@@ -773,9 +752,6 @@ def apply(
     room_action, room_paths_action = install_room(assets, stack, opts)
     results[f"rooms/{opts.room_id}"] = room_action
     results["installation: room_paths"] = room_paths_action
-    results[f"skills/{ROOM.name}"] = install_skill(
-        ROOM.name, room_skill, stack, opts
-    )
     results[f"skills/{DOCS.name}"] = install_skill(
         DOCS.name, docs_skill, stack, opts
     )
@@ -825,23 +801,6 @@ def _build_parser() -> argparse.ArgumentParser:
         "--room-id",
         default=None,
         help="room id to install as (default: about_<compose-project-name>)",
-    )
-    parser.add_argument(
-        "--room-skill-version",
-        default=None,
-        help=(
-            "published 'soliplex-concierge-room' tag to install (default: the "
-            "'room-skill-latest' pointer); e.g. a rolling build or 'v0.4'"
-        ),
-    )
-    parser.add_argument(
-        "--room-skill-dir",
-        default=None,
-        help=(
-            "install the 'soliplex-concierge-room' skill from this local "
-            "directory instead of downloading a published release "
-            "(offline / development)"
-        ),
     )
     parser.add_argument(
         "--docs-skill-version",
@@ -898,7 +857,7 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "if installation.yaml already has an explicit filesystem "
-            "'skill_configs' allow-list, add the soliplex-concierge skills to "
+            "'skill_configs' allow-list, add the 'soliplex-docs' skill to "
             "it (otherwise the install aborts rather than narrow your "
             "curated allow-list). On a stack without such an allow-list this "
             "has no effect -- the skills are auto-discovered."
@@ -1011,17 +970,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         if not local_gitea:
             _warn_missing_owner_repo(opts.owner, opts.repo)
-        # Each skill may be downloaded into a temp dir; keep them alive until
-        # apply() (install_skill) has copied them into the stack.
+        # The skill may be downloaded into a temp dir; keep it alive until
+        # apply() (install_skill) has copied it into the stack.
         with contextlib.ExitStack() as ctx:
-            room_skill = resolve_published_skill(
-                ROOM,
-                args.room_skill_dir,
-                args.room_skill_version,
-                opts,
-                stack,
-                ctx,
-            )
             docs_skill = resolve_published_skill(
                 DOCS,
                 args.docs_skill_dir,
@@ -1030,7 +981,7 @@ def main(argv: list[str] | None = None) -> int:
                 stack,
                 ctx,
             )
-            results = apply(stack, assets, room_skill, docs_skill, opts)
+            results = apply(stack, assets, docs_skill, opts)
     except InstallerError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

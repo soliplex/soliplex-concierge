@@ -19,7 +19,6 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 _INSTALLER_SKILL = REPO_ROOT / "skills" / "soliplex-concierge-installer"
 _SCRIPT = _INSTALLER_SKILL / "scripts" / "install_concierge.py"
 ASSETS = _INSTALLER_SKILL / "assets"
-ROOM_SKILL = REPO_ROOT / "skills" / "soliplex-concierge-room"
 
 _COMPOSE = "name: concierge-test\nservices: {}\n"
 
@@ -230,28 +229,23 @@ def test_resolve_assets_missing(temp_dir):
 
 # --- resolve_published_skill / download -----------------------------------
 
-_SPECS = [installer.ROOM, installer.DOCS]
-_SPEC_IDS = ["room", "docs"]
 
-
-@pytest.mark.parametrize("spec", _SPECS, ids=_SPEC_IDS)
-def test_resolve_published_skill_override(tmp_path, spec):
+def test_resolve_published_skill_override(tmp_path):
     (tmp_path / "SKILL.md").write_text("x")
     ctx = contextlib.ExitStack()
 
     result = installer.resolve_published_skill(
-        spec, str(tmp_path), None, _opts(), tmp_path, ctx
+        installer.DOCS, str(tmp_path), None, _opts(), tmp_path, ctx
     )
 
     assert result == tmp_path.resolve()
     ctx.close()
 
 
-@pytest.mark.parametrize("spec", _SPECS, ids=_SPEC_IDS)
-def test_resolve_published_skill_override_missing(temp_dir, spec):
+def test_resolve_published_skill_override_missing(temp_dir):
     with pytest.raises(installer.BadSkillDirectory):
         installer.resolve_published_skill(
-            spec,
+            installer.DOCS,
             str(temp_dir),
             None,
             _opts(),
@@ -262,7 +256,7 @@ def test_resolve_published_skill_override_missing(temp_dir, spec):
 
 def test_resolve_published_skill_dry_run_skips(stack):
     result = installer.resolve_published_skill(
-        installer.ROOM,
+        installer.DOCS,
         None,
         None,
         _opts(dry_run=True),
@@ -287,8 +281,9 @@ def test_resolve_published_skill_already_installed_skips(stack):
 # --- resolve_published_skill download delegation --------------------------
 
 
-@pytest.mark.parametrize("spec", _SPECS, ids=_SPEC_IDS)
-def test_published_property_adapts_to_library_spec(spec):
+def test_published_property_adapts_to_library_spec():
+    spec = installer.DOCS
+
     published = spec.published
 
     assert isinstance(published, installer.install.PublishedSkill)
@@ -303,7 +298,7 @@ def test_published_property_adapts_to_library_spec(spec):
 def test_resolve_published_skill_downloads_via_library(
     stack, tmp_path, monkeypatch
 ):
-    root = tmp_path / installer.ROOM.name
+    root = tmp_path / installer.DOCS.name
     root.mkdir()
     (root / "SKILL.md").write_text("---\nname: x\n---\n")
     download = mock.Mock(return_value=root)
@@ -311,12 +306,12 @@ def test_resolve_published_skill_downloads_via_library(
     monkeypatch.setattr(installer.install, "download_skill", download)
 
     result = installer.resolve_published_skill(
-        installer.ROOM, None, "v0.4", _opts(), stack, contextlib.ExitStack()
+        installer.DOCS, None, "v0.4", _opts(), stack, contextlib.ExitStack()
     )
 
     assert result == root
     download.assert_called_once_with(
-        installer.ROOM.published, "v0.4", mock.ANY
+        installer.DOCS.published, "v0.4", mock.ANY
     )
 
 
@@ -326,16 +321,16 @@ def test_resolve_published_skill_pointer_unavailable(stack, monkeypatch):
         "download_skill",
         mock.Mock(
             side_effect=installer.install.PointerUnavailable(
-                installer.ROOM.pointer_tag
+                installer.DOCS.pointer_tag
             )
         ),
     )
 
     with pytest.raises(
-        installer.SkillDownloadFailed, match="room-skill-latest.*pointer"
+        installer.SkillDownloadFailed, match="docs-latest.*pointer"
     ):
         installer.resolve_published_skill(
-            installer.ROOM, None, None, _opts(), stack, contextlib.ExitStack()
+            installer.DOCS, None, None, _opts(), stack, contextlib.ExitStack()
         )
 
 
@@ -597,7 +592,6 @@ def test_merge_installation_adds():
     # A permissive stack auto-discovers the skills (installed under ./skills),
     # so the allow_list entries are COVERED -- nothing is added.
     assert results["installation: skill_configs"] == installer.COVERED
-    assert results["installation: skill_configs (docs)"] == installer.COVERED
     data = _loads(new_text)
     assert sorted(data["meta"]["tool_configs"]) == sorted(
         [installer.TOOL_CONFIG, *installer.PROVISIONER_TOOL_CONFIGS.values()]
@@ -726,7 +720,6 @@ def test_merge_installation_confirm_adds_to_active_allow_list():
 
     assert results["installation: skill_configs"] == installer.ADDED
     names = [s.get("skill_name") for s in _loads(new_text)["skill_configs"]]
-    assert installer.SKILL_NAME in names
     assert installer.DOCS.name in names
     assert "bare-bones" in names  # the operator's entry is preserved
 
@@ -825,7 +818,7 @@ def test_patch_room_config_without_a_version(temp_dir):
 def test_installer_version_of_the_bundle():
     result = installer.installer_version(ASSETS)
 
-    assert result == "0.8.0"
+    assert result == "0.9.0"
 
 
 @pytest.mark.parametrize(
@@ -888,7 +881,7 @@ def test_install_room_added(stack):
     assert room_action == installer.ADDED
     assert cfg["id"] == "about_concierge-test"
     assert cfg_path.read_text().startswith(
-        "# Installed by soliplex-concierge-installer 0.8.0\n"
+        "# Installed by soliplex-concierge-installer 0.9.0\n"
     )
     # the enumerated room_paths gains the new room (via install_room_from)
     assert room_paths_action == installer.ADDED
@@ -930,38 +923,19 @@ def test_install_room_force(stack):
     assert (rooms / "about_concierge-test" / "room_config.yaml").is_file()
 
 
-def test_install_skill_added(stack):
+def test_install_skill_added(stack, docs_skill):
+    (docs_skill / "assets").mkdir()
+    (docs_skill / "assets" / "page.md").write_text("a page\n")
+
     action = installer.install_skill(
-        installer.SKILL_NAME, ROOM_SKILL, stack, _opts()
+        installer.DOCS.name, docs_skill, stack, _opts()
     )
 
-    skill_dir = _skills(stack) / installer.SKILL_NAME
+    skill_dir = _skills(stack) / installer.DOCS.name
     assert action == installer.ADDED
     assert (skill_dir / "SKILL.md").is_file()
-    # the whole tree is copied, including the request templates
-    assert (skill_dir / "assets" / "room_creation_request.md").is_file()
-    assert (skill_dir / "assets" / "room_access_request.md").is_file()
-
-
-def test_install_skill_room_defangs_version_management(stack):
-    skill_dir = _skills(stack) / installer.SKILL_NAME
-
-    action = installer.install_skill(
-        installer.SKILL_NAME, ROOM_SKILL, stack, _opts()
-    )
-
-    assert action == installer.ADDED
-    assert not (skill_dir / "scripts" / "skill_versions.py").exists()
-    skill_md = (skill_dir / "SKILL.md").read_text()
-    # the section's heading survives, but its helper invocations and the
-    # source-only admonition are replaced by the library defang note
-    assert "## Managing this skill's version" in skill_md
-    assert "uv run scripts/skill_versions.py" not in skill_md
-    assert "installed copies differ" not in skill_md
-    # the library note names the installer skill but gives no re-run path
-    assert "`soliplex-concierge-installer` skill" in skill_md
-    assert "from inside the room" in skill_md
-    assert "re-run the installer" not in skill_md
+    # the whole tree is copied, not just SKILL.md
+    assert (skill_dir / "assets" / "page.md").is_file()
 
 
 def test_install_skill_defang_bounds_to_one_section(stack, tmp_path):
@@ -988,7 +962,10 @@ def test_install_skill_defang_bounds_to_one_section(stack, tmp_path):
     assert not (skill_dir / "scripts").exists()
     assert "## Checking for updates" in skill_md  # this skill's own heading
     assert "uv run scripts/skill_versions.py" not in skill_md
+    # the library note names the installer skill but gives no re-run path
     assert "`soliplex-concierge-installer` skill" in skill_md
+    assert "from inside the room" in skill_md
+    assert "re-run the installer" not in skill_md
     assert "## Documentation map" in skill_md  # later section preserved
     assert "- a topic" in skill_md
 
@@ -1009,21 +986,21 @@ def test_install_skill_without_helper_is_untouched(stack, tmp_path):
     assert (skill_dir / "SKILL.md").read_text().count("## How to use") == 1
 
 
-def test_install_skill_unchanged(stack):
-    skill_dir = _skills(stack) / installer.SKILL_NAME
+def test_install_skill_unchanged(stack, docs_skill):
+    skill_dir = _skills(stack) / installer.DOCS.name
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text("old")
 
     action = installer.install_skill(
-        installer.SKILL_NAME, ROOM_SKILL, stack, _opts()
+        installer.DOCS.name, docs_skill, stack, _opts()
     )
 
     assert action == installer.UNCHANGED
 
 
-def test_install_skill_dry_run(stack):
+def test_install_skill_dry_run(stack, docs_skill):
     action = installer.install_skill(
-        installer.SKILL_NAME, ROOM_SKILL, stack, _opts(dry_run=True)
+        installer.DOCS.name, docs_skill, stack, _opts(dry_run=True)
     )
 
     skill = (
@@ -1031,20 +1008,20 @@ def test_install_skill_dry_run(stack):
         / "backend"
         / "environment"
         / "skills"
-        / installer.SKILL_NAME
+        / installer.DOCS.name
         / "SKILL.md"
     )
     assert action == installer.ADDED
     assert not skill.exists()
 
 
-def test_install_skill_force(stack):
-    skill_dir = _skills(stack) / installer.SKILL_NAME
+def test_install_skill_force(stack, docs_skill):
+    skill_dir = _skills(stack) / installer.DOCS.name
     skill_dir.mkdir(parents=True)
     (skill_dir / "SKILL.md").write_text("old")
 
     action = installer.install_skill(
-        installer.SKILL_NAME, ROOM_SKILL, stack, _opts(force=True)
+        installer.DOCS.name, docs_skill, stack, _opts(force=True)
     )
 
     assert action == installer.ADDED
@@ -1121,8 +1098,6 @@ def test_main_applies_to_a_requirements_txt_stack(stack, docs_skill):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--version",
@@ -1142,8 +1117,6 @@ def test_main_applies(stack, docs_skill, capsys):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
         ]
@@ -1163,7 +1136,6 @@ def test_main_applies(stack, docs_skill, capsys):
         / "room_config.yaml"
     ).is_file()
     skills = backend / "environment" / "skills"
-    assert (skills / installer.SKILL_NAME / "SKILL.md").is_file()
     assert (skills / installer.DOCS.name / "SKILL.md").is_file()
     assert "GITEA_HOST=" in (stack / ".env").read_text()
     assert inst["meta"]["run_input_fixups"] == [
@@ -1189,9 +1161,9 @@ def test_main_dry_run(stack, capsys):
 
 def test_main_idempotent(stack, docs_skill):
     opts = _opts()
-    installer.apply(stack, ASSETS, ROOM_SKILL, docs_skill, opts)
+    installer.apply(stack, ASSETS, docs_skill, opts)
 
-    results = installer.apply(stack, ASSETS, ROOM_SKILL, docs_skill, opts)
+    results = installer.apply(stack, ASSETS, docs_skill, opts)
 
     # Re-run: everything already present (UNCHANGED); the permissive
     # skill_configs entries stay COVERED.
@@ -1203,8 +1175,6 @@ def test_main_room_id_override(stack, docs_skill):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--room-id",
@@ -1223,8 +1193,6 @@ def test_main_with_owner_repo(stack, docs_skill, capsys):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--owner",
@@ -1271,8 +1239,6 @@ def test_main_local_gitea_defaults(stack, docs_skill, capsys):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
         ]
@@ -1298,8 +1264,6 @@ def test_main_local_gitea_explicit_owner_repo_wins(stack, docs_skill):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--owner",
@@ -1321,8 +1285,6 @@ def test_main_no_local_gitea_keeps_placeholders(stack, docs_skill, capsys):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--no-local-gitea",
@@ -1341,8 +1303,6 @@ def test_main_with_truststore(stack, docs_skill):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--with-truststore",
@@ -1374,7 +1334,7 @@ def test_main_not_a_stack(temp_dir, capsys):
 
 def test_main_downloads_skills(stack, monkeypatch):
     # the library download is faked to materialize a minimal skill tree, so
-    # main() exercises resolve -> install_skill -> defang for both skills.
+    # main() exercises resolve -> install_skill -> defang for the skill.
     def _materialize(published, version, dest):
         root = dest / published.name
         root.mkdir(parents=True)
@@ -1391,7 +1351,6 @@ def test_main_downloads_skills(stack, monkeypatch):
 
     assert rc == 0
     skills = stack / "backend" / "environment" / "skills"
-    assert (skills / installer.ROOM.name / "SKILL.md").is_file()
     assert (skills / installer.DOCS.name / "SKILL.md").is_file()
 
 
@@ -1401,7 +1360,7 @@ def test_main_skill_download_fails(stack, capsys, monkeypatch):
         "download_skill",
         mock.Mock(
             side_effect=installer.install.releases.GitHubAPIError(
-                installer.ROOM.published.pointer_url(), "HTTP 404"
+                installer.DOCS.published.pointer_url(), "HTTP 404"
             )
         ),
     )
@@ -1409,8 +1368,7 @@ def test_main_skill_download_fails(stack, capsys, monkeypatch):
     rc = _main(["--stack-dir", str(stack)])
 
     assert rc == 2
-    # the room skill is resolved first, so its --room-skill-dir hint shows.
-    assert "--room-skill-dir" in capsys.readouterr().err
+    assert "--docs-skill-dir" in capsys.readouterr().err
 
 
 # --- --version handling ---------------------------------------------------
@@ -1459,8 +1417,6 @@ def test_main_version_pins(stack, docs_skill):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--version",
@@ -1482,8 +1438,6 @@ def test_main_version_latest_no_warning(stack, docs_skill, capsys):
         [
             "--stack-dir",
             str(stack),
-            "--room-skill-dir",
-            str(ROOM_SKILL),
             "--docs-skill-dir",
             str(docs_skill),
             "--version",

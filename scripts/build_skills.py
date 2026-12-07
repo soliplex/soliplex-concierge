@@ -5,8 +5,8 @@
 # ///
 """Assemble + validate the soliplex-concierge skills into dist/.
 
-The repo ships three hand-written skills under ``skills/``
-(``soliplex-concierge-{installer,room,admin}``).
+The repo ships two hand-written skills under ``skills/``
+(``soliplex-concierge-{installer,admin}``).
 
 - Copy one (``--skill <name>``) or all of them into ``dist/<name>/``
 - Stamp each ``SKILL.md`` with ``metadata.source_commit`` (from
@@ -21,7 +21,7 @@ Packaging into release assets is the CI workflow's job;
 
 Run with uv (provisions ``soliplex-skills`` automatically):
 
-    uv run scripts/build_skills.py --skill soliplex-concierge-room
+    uv run scripts/build_skills.py --skill soliplex-concierge-admin
 """
 
 from __future__ import annotations

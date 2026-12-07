@@ -1,6 +1,6 @@
 name: Build & publish soliplex-concierge skills
 
-# Assembles the three soliplex-concierge filesystem Agent Skills
+# Assembles the two soliplex-concierge filesystem Agent Skills
 # (https://agentskills.io/) from skills/ and publishes each one independently.
 # The skills are plain Markdown + a little bundled Python, so this runs in well
 # under a minute per skill.
@@ -38,10 +38,6 @@ jobs:
             prefix: installer-skill
             tarball: soliplex-concierge-installer-skill.tar.gz
             zip: soliplex-concierge-installer-skill.zip
-          - name: soliplex-concierge-room
-            prefix: room-skill
-            tarball: soliplex-concierge-room-skill.tar.gz
-            zip: soliplex-concierge-room-skill.zip
           - name: soliplex-concierge-admin
             prefix: admin-skill
             tarball: soliplex-concierge-admin-skill.tar.gz
@@ -126,7 +122,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          # All three matrix legs share this release tag, so the manifest needs
+          # Both matrix legs share this release tag, so the manifest needs
           # a skill-unique name (the tarball/zip already have one). A bare
           # 'version.json' collides -> HTTP 422 + a clobber race between legs.
           cp "$DIST/version.json" "$DIST/${{ matrix.prefix }}-version.json"
