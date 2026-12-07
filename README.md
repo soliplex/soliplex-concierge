@@ -47,8 +47,7 @@ than running the wiring script yourself:
 
 The Gitea token's account must have **Write** access to the tracking repo, not
 just Read — Gitea lets a Read-only account open issues but silently drops their
-labels, so requests would be filed untagged (see
-[issue #59](https://github.com/soliplex/soliplex-concierge/issues/59)). A fine-grained
+labels, so requests would be filed untagged (see [issue #59]). A fine-grained
 token additionally needs the `write:issue` and `read:repository` scopes.
 
 See [Setup](docs/tasks/rooms/setup.md) for the
@@ -94,3 +93,5 @@ uv run zensical build --strict
 
 Optionally, `uv run --with pre-commit pre-commit install` runs the CI checks
 (ruff, gitleaks, skill validation, …) before each commit.
+
+[issue #59]: https://github.com/soliplex/soliplex-concierge/issues/59

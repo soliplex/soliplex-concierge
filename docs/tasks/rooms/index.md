@@ -105,9 +105,10 @@ Every request the provisioner does not take is filed as an issue:
   issues but silently drops their labels; the tool detects the missing label and
   reports it (`IssueFiledWithoutLabel`), so the agent sends the user to an
   administrator rather than leaving an untagged request to slip past triage
-  (see [issue #59](https://github.com/soliplex/soliplex-concierge/issues/59)).
-  [Setup](setup.md) covers the token requirements.
+  (see [issue #59]).  [Setup](setup.md) covers the token requirements.
 - **The repository is fixed by the room config**, not chosen by the agent — the
   concierge can only file against the tracking repo you configured.
 
 To stand up the about-room in an installation, see [Setup](setup.md).
+
+[issue #59]: https://github.com/soliplex/soliplex-concierge/issues/59

@@ -79,8 +79,7 @@ not in certifi's bundle), **ask the admin**, then add `--with truststore` to
 the `uv run` invocation so the script verifies against the host OS trust store
 instead — e.g. `uv run --with truststore scripts/gitea_issues.py search …`. No
 edit to the script is needed; the extra package activates the OS-trust-store
-path automatically (see
-[issue #46](https://github.com/soliplex/soliplex-concierge/issues/46)).
+path automatically (see [issue #46]).
 
 Run `init` once per tracking repository to create the request labels
 (`new-room`, `room-access`, `approved`, `denied`) the workflow below relies on
@@ -263,3 +262,5 @@ tip, pass an explicit `v…` `TAG` to `diff`/`upgrade`.
 Set `GITHUB_TOKEN`/`GH_TOKEN` to raise the GitHub API rate limit. The helper
 needs network access to PyPI (to provision `soliplex-skills` on first run) and
 to `api.github.com`/`github.com`.
+
+[issue #46]: https://github.com/soliplex/soliplex-concierge/issues/46

@@ -39,7 +39,7 @@ This skill is meant to be used alongside two sibling skills:
 3. A Gitea repository to file room requests against, and an access token whose
    account has **Write** access to it (not just Read): Gitea lets a Read-only
    account open issues but silently drops their labels, so requests would be
-   filed untagged (see [issue #59](https://github.com/soliplex/soliplex-concierge/issues/59)).
+   filed untagged (see [issue #59]).
 4. Network access to GitHub: two filesystem skills are downloaded from their
    published releases by default — `soliplex-concierge-room` (from
    `soliplex/soliplex-concierge`, the `room-skill-latest` pointer) and
@@ -196,3 +196,5 @@ tip, pass an explicit `v…` `TAG` to `diff`/`upgrade`.
 Set `GITHUB_TOKEN`/`GH_TOKEN` to raise the GitHub API rate limit. The helper
 needs network access to PyPI (to provision `soliplex-skills` on first run) and
 to `api.github.com`/`github.com`.
+
+[issue #59]: https://github.com/soliplex/soliplex-concierge/issues/59

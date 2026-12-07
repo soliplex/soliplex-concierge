@@ -21,9 +21,8 @@ Either way you install it, you will need a Gitea repository to file requests
 against, and an access token whose account has **Write** access to it — not
 just Read. Gitea lets a Read-only account open issues but silently drops their
 labels, so requests would be filed untagged and slip past triage
-([issue #59](https://github.com/soliplex/soliplex-concierge/issues/59)).
-A fine-grained token additionally needs the `write:issue` and `read:repository`
-scopes.
+([issue #59]). A fine-grained token additionally needs the `write:issue` and
+`read:repository` scopes.
 
 ## The installer skill (recommended)
 
@@ -84,8 +83,7 @@ It applies these idempotent edits to the stack:
 - `--with-truststore` — install the `soliplex-concierge[truststore]` extra
   so the tool verifies TLS against the OS trust store rather than `certifi`'s
   bundle; use when the Gitea host's certificate chains to an enterprise /
-  internal CA
-  ([issue #46](https://github.com/soliplex/soliplex-concierge/issues/46)).
+  internal CA ([issue #46]).
 - `--room-skill-dir` / `--docs-skill-dir` (or `--room-skill-version` /
   `--docs-skill-version`) — install the skills from a local copy or a pinned
   tag instead of downloading the latest.
@@ -152,8 +150,7 @@ On such an installation, do the installer's steps by hand:
     ```
 
     For an enterprise / internal CA, install `soliplex-concierge[truststore]`
-    instead so the tool verifies TLS against the OS trust store
-    ([issue #46](https://github.com/soliplex/soliplex-concierge/issues/46)).
+    instead so the tool verifies TLS against the OS trust store ([issue #46]).
 
 2. **Merge the `installation.yaml` entries** from the bundled
    [`installation-snippet.yaml`](https://github.com/soliplex/soliplex-concierge/blob/main/skills/soliplex-concierge-installer/assets/installation-snippet.yaml).
@@ -264,3 +261,6 @@ for which call), each room requested or checked on, and each Gitea issue
 filed, with how its profile was recorded. Each record names the user by
 their claims, less any `exclude_claims` the `create_gitea_issue` tool sets,
 and the room, thread and run it came from.
+
+[issue #46]: https://github.com/soliplex/soliplex-concierge/issues/46
+[issue #59]: https://github.com/soliplex/soliplex-concierge/issues/59

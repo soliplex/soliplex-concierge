@@ -33,7 +33,7 @@ Provide the Gitea connection via flags or the environment:
 
 For an enterprise / internal CA, add `--with truststore` to the `uv run`
 invocation so the script verifies against the OS trust store — e.g.
-`uv run --with truststore scripts/gitea_issues.py list …` ([issue #46](https://github.com/soliplex/soliplex-concierge/issues/46)).
+`uv run --with truststore scripts/gitea_issues.py list …` ([issue #46]).
 
 ## Labels
 
@@ -120,3 +120,5 @@ apply the `approved` / `denied` decision label — see
 
 Only close once the operation is actually complete. Never close a request you
 could not fulfil — comment what is blocking it and leave it open.
+
+[issue #46]: https://github.com/soliplex/soliplex-concierge/issues/46
