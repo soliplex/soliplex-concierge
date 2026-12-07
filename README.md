@@ -55,7 +55,7 @@ See [Setup](docs/tasks/rooms/setup.md) for the
 [full option list](docs/tasks/rooms/setup.md#useful-flags) (version pinning,
 `--with-truststore` for an enterprise / internal CA, …), running
 `install_concierge.py` directly, and the
-[customized-installation pitfalls and manual-wiring steps](docs/tasks/rooms/setup.md#customized-installations)
+[manual-wiring steps](docs/tasks/rooms/setup.md#customized-installations)
 for a non-generated installation.
 
 Once the stack is up, users file requests through the about-room — and you
